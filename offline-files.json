@@ -1,0 +1,274 @@
+[
+ {
+  "path": "assets/audio/crowd.mp3",
+  "sha": "cf7d3056dc9e0a03e12d53ee3b7d6ecf0d3cc264"
+ },
+ {
+  "path": "assets/audio/loudness.json",
+  "sha": "c222445626b807ad1a45571ed8da32e8156dbf15"
+ },
+ {
+  "path": "assets/audio/shot.mp3",
+  "sha": "3b561d3c300bc7df7f41c27aec838dc682931779"
+ },
+ {
+  "path": "assets/audio/siuuu.mp3",
+  "sha": "bd908b7cb0369ea880b7c029de3d036d8975040e"
+ },
+ {
+  "path": "assets/audio/song-1.mp3",
+  "sha": "7c1c34fc9afcb03fb50dcb684d7ead6ce1799be6"
+ },
+ {
+  "path": "assets/audio/song-2.mp3",
+  "sha": "9f33396ea483e46514afc30efcd7aa82e8b89252"
+ },
+ {
+  "path": "assets/audio/song-3.mp3",
+  "sha": "848f38fdc0141dbd41206f95fa1b7fa45eaeac79"
+ },
+ {
+  "path": "assets/audio/song-4.mp3",
+  "sha": "cbc1f8303f9c601ddfb5238a8914815f99039f4c"
+ },
+ {
+  "path": "assets/audio/song-5.mp3",
+  "sha": "4772c4165d860c7f5fb5e26c2b0bf7b54c7aa7fe"
+ },
+ {
+  "path": "assets/home/decor.png",
+  "sha": "0999680d7c6a731ff8b05d64057a288e3fa88f09"
+ },
+ {
+  "path": "assets/home/garden-beds.png",
+  "sha": "12d55aa78dbc4f8a53fdcaa85a0a67a5fbb60967"
+ },
+ {
+  "path": "assets/home/park.png",
+  "sha": "a8e600d8e86b1e4b2a968ae3fb159494e3327136"
+ },
+ {
+  "path": "assets/home/pet-shower-closeup.png",
+  "sha": "58643cf4c65241b35702a1c2337f8268ec25ff5b"
+ },
+ {
+  "path": "assets/home/pet-shower-grounded.png",
+  "sha": "e7d05f0efcb8ff1dbcf40012e53bba107a189182"
+ },
+ {
+  "path": "assets/home/room-clean.png",
+  "sha": "f80f2c107aa3aaf048985695e61fc8648f0ee1d5"
+ },
+ {
+  "path": "assets/home/walk-obstacles.png",
+  "sha": "5259fcb2c49adc74f59840b183e1aeea5b37966d"
+ },
+ {
+  "path": "assets/home/walk-poses.png",
+  "sha": "7e8a789445fc4278e15646588dfe01c6432ddb04"
+ },
+ {
+  "path": "assets/home/wardrobes.png",
+  "sha": "39b9956c072f1a15e32ca26a244792f211260d8b"
+ },
+ {
+  "path": "assets/memory-photos-1.webp",
+  "sha": "a49f3749155b7c842b39507693a65a568220e3b0"
+ },
+ {
+  "path": "assets/memory-photos-2.webp",
+  "sha": "26c3aad0e35a0e45431db723402473fe3dd48bf7"
+ },
+ {
+  "path": "assets/messi-run-front-mask.png",
+  "sha": "bcf4bba0956680f660d0a474b1a1d1a114c63a52"
+ },
+ {
+  "path": "assets/pets/directions.png",
+  "sha": "e13a21bac7ee78ce435a59760f1249d7cbcacaae"
+ },
+ {
+  "path": "assets/sprites/defender/dodge_right.png",
+  "sha": "451de29110bbb2bff6efa07c93b80ef2295c9fe5"
+ },
+ {
+  "path": "assets/sprites/defender/idle_front.png",
+  "sha": "56de2a1e0060062392215aa354a944467d654ed3"
+ },
+ {
+  "path": "assets/sprites/defender/jump_front.png",
+  "sha": "e554808dc2c1fa93b7e6a46925fbfd288a26f985"
+ },
+ {
+  "path": "assets/sprites/defender/run_back.png",
+  "sha": "dab6efd87b290e4e7c34d61316a070a91a68397a"
+ },
+ {
+  "path": "assets/sprites/defender/run_front.png",
+  "sha": "071781662e1ab4b29a888d8aac661ffd0d985cb4"
+ },
+ {
+  "path": "assets/sprites/keeper/dive_left.png",
+  "sha": "328ddb6838f23bf365ffecc2092fed3ac6b5ed11"
+ },
+ {
+  "path": "assets/sprites/keeper/dive_right.png",
+  "sha": "b0182ac76afabe091aaeb2dff0ea82babdf27446"
+ },
+ {
+  "path": "assets/sprites/keeper/idle_front.png",
+  "sha": "5a779c2d3778e7fe48b301603fedd8db24025339"
+ },
+ {
+  "path": "assets/sprites/keeper/jump_front.png",
+  "sha": "4788b27bb5178c8be9182b925797fc896b1ad4a3"
+ },
+ {
+  "path": "assets/sprites/messi/idle_front.png",
+  "sha": "0576ab572c6f130c9bc792202dadc6e8c94a65f8"
+ },
+ {
+  "path": "assets/sprites/messi/run_back.png",
+  "sha": "c5395c5efce5c5ce9f95206be241b9f2814f0689"
+ },
+ {
+  "path": "assets/sprites/messi/run_front.png",
+  "sha": "8704bcdcc2a73591d9f9b8e26eee45a24d27fbad"
+ },
+ {
+  "path": "assets/sprites/messi/run_right_side-mask.webp",
+  "sha": "2cfb45f9c2fc1d0a58762e56b6ca418553a16c9c"
+ },
+ {
+  "path": "assets/sprites/messi/run_right_side.webp",
+  "sha": "88055721a027ab9f269f9eadcde1f824e3fd499f"
+ },
+ {
+  "path": "assets/sprites/messi/shoot_side-mask.webp",
+  "sha": "081f50aaf3a17d3b4546b3ba62d7f8dce45cf902"
+ },
+ {
+  "path": "assets/sprites/messi/shoot_side.webp",
+  "sha": "6175ed40a1bddea705e749afd21b0d02d026b57d"
+ },
+ {
+  "path": "assets/sprites/ronaldo/celebrate_front.png",
+  "sha": "a9945eefe17f858ca9efafd23996fec75152a7ee"
+ },
+ {
+  "path": "assets/sprites/ronaldo/dodge_left.png",
+  "sha": "3d72289cfd8efc1ff368acfdd46e549e8faf9006"
+ },
+ {
+  "path": "assets/sprites/ronaldo/dodge_right.png",
+  "sha": "5a8a35d36868e2d14ae790de34b7d9fe0bbc1a7b"
+ },
+ {
+  "path": "assets/sprites/ronaldo/header_left.png",
+  "sha": "d48daa03f6d3ae91cd7ee8646a8c4afa859c6941"
+ },
+ {
+  "path": "assets/sprites/ronaldo/header_right.png",
+  "sha": "c542bc42c20b5d368d03fe9eb287ac39524ab2c9"
+ },
+ {
+  "path": "assets/sprites/ronaldo/header_up.png",
+  "sha": "2eeaed64a7029e72936e31102ad7a98cbf5bb9ef"
+ },
+ {
+  "path": "assets/sprites/ronaldo/idle_front.png",
+  "sha": "2649f04df73a2ef8dede10eab101b02a438f84b9"
+ },
+ {
+  "path": "assets/sprites/ronaldo/jump_front.png",
+  "sha": "1318ba5b25ff45e064ae2dedaef28096301fcc8d"
+ },
+ {
+  "path": "assets/sprites/ronaldo/run_back.png",
+  "sha": "58c978b88496d52a4593ae45dea0c29ea888b83e"
+ },
+ {
+  "path": "assets/sprites/ronaldo/run_front.png",
+  "sha": "d8c4d38136b659cf439be79a9c2936f151994190"
+ },
+ {
+  "path": "assets/sprites/ronaldo/run_left_side.png",
+  "sha": "9778c45694a5f4e24ace3bfe8e15b117b8ab4442"
+ },
+ {
+  "path": "assets/sprites/ronaldo/run_right_side.png",
+  "sha": "7233f739a178b017785b6ecb273072c2e310abc0"
+ },
+ {
+  "path": "assets/sprites/ronaldo/shoot_side.png",
+  "sha": "16cca0d055b429851e4daf694c97fc6702e45c6e"
+ },
+ {
+  "path": "assets/sprites/ronaldo_keeper/dive_left.webp",
+  "sha": "e8bd9b7b9f4ba7c9df2515d9df0b38e7731c92e2"
+ },
+ {
+  "path": "assets/sprites/ronaldo_keeper/dive_right.webp",
+  "sha": "664ead946fd4df4b57cd6ff08713a0ed9f207197"
+ },
+ {
+  "path": "assets/sprites/ronaldo_keeper/idle_front.webp",
+  "sha": "02de7712d107db49d50380fb8f1bce35b6bf0d34"
+ },
+ {
+  "path": "assets/sprites/ronaldo_keeper/jump_front.webp",
+  "sha": "2244711902e3fee1c91f3ff40f643c375d538f6e"
+ },
+ {
+  "path": "assets/stickers/ronaldo.png",
+  "sha": "eebc8b91eda7c125031cc99d7ae2635872da4499"
+ },
+ {
+  "path": "enhancements.css",
+  "sha": "3429b08b169316592dd75362bbb5476ab51670db"
+ },
+ {
+  "path": "home-images-ac3bf84c8921.js",
+  "sha": "ef38e172b45e3107e18d1e090f56c27e6ef56f39"
+ },
+ {
+  "path": "index.html",
+  "sha": "98fd9f8caf90fd490a31a903e03187b806079ab1"
+ },
+ {
+  "path": "js/app.js",
+  "sha": "6fe3f86bda9647eacfa656dfb7959fd17e7b9335"
+ },
+ {
+  "path": "js/game.js",
+  "sha": "e97a099245f4dcd637b7995e9f2426e3e93c7729"
+ },
+ {
+  "path": "js/memory.js",
+  "sha": "dd825cba03dea2c01ea4be5ce9d6ca1fc53cb946"
+ },
+ {
+  "path": "js/models.js",
+  "sha": "3284fee82a51e1968a419c6cd10eb3a21c3cc08a"
+ },
+ {
+  "path": "js/renderer.js",
+  "sha": "374c61a78396853cdcc29aefb757a7ff9e5819cb"
+ },
+ {
+  "path": "js/save.js",
+  "sha": "013470af4d326c4e2acd2737db17dea6b3f6fc86"
+ },
+ {
+  "path": "js/sprites.js",
+  "sha": "0e9677011964a40962d54c34088ce9b9306db685"
+ },
+ {
+  "path": "offline.js",
+  "sha": "d6f8e4c7603795907627bf4cce5889bae35d85e8"
+ },
+ {
+  "path": "style.css",
+  "sha": "ab53e6b2f04dc7f6f29e2cad4f39e1c66115933c"
+ }
+]

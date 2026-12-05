@@ -13,6 +13,7 @@ def data_url(path):
     return 'data:' + mime + ';base64,' + base64.b64encode(path.read_bytes()).decode('ascii')
 
 html = (repo / 'index.html').read_text()
+html = html.replace('<script defer src="./offline.js"></script>', '')
 source = (repo / 'js/game.js').read_text()
 memory = (repo / 'js/memory.js').read_text().replace('export ', '')
 source = source.replace('import {MemoryTable} from "./memory.js";', memory)
