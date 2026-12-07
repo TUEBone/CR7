@@ -1,22 +1,22 @@
 import {openDream} from "./dream.js";
 
 // The home controller rebuilds the room when furniture or pets change.
-function mountDreamBed() {
-  const table = document.querySelector('#home-room .room-game-table');
-  if (!table || table.parentElement.querySelector('.dream-bed')) return;
-  const bed = document.createElement('button');
-  bed.className = 'dream-bed';
-  bed.setAttribute('aria-label', 'Bett: Traumstadion starten');
-  bed.innerHTML = '<i aria-hidden="true"></i>';
-  bed.onclick = event => {
+function mountSleepAction() {
+  const walk = document.querySelector('#overlay .home-actions [data-ha="walk"]');
+  if (!walk || walk.parentElement.querySelector('.dream-sleep')) return;
+  const sleep = document.createElement('button');
+  sleep.type = 'button';
+  sleep.className = 'dream-sleep';
+  sleep.textContent = '🌙 Schlafen';
+  sleep.onclick = event => {
     event.stopPropagation();
-    openDream(bed);
+    openDream(sleep);
   };
-  table.before(bed);
+  walk.after(sleep);
 }
 if (typeof document !== 'undefined') {
-  new MutationObserver(mountDreamBed).observe(document.querySelector('#overlay'), {childList:true, subtree:true});
-  mountDreamBed();
+  new MutationObserver(mountSleepAction).observe(document.querySelector('#overlay'), {childList:true, subtree:true});
+  mountSleepAction();
 }
 
 const BOARD_SIZES = [

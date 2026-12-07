@@ -229,7 +229,7 @@
  },
  {
   "path": "enhancements.css",
-  "sha": "2c292f825d08c4d64668ef0456024e5ef3adfb86"
+  "sha": "53bc97580b96e6e9a69a1a4a7512378feb811f12"
  },
  {
   "path": "home-images-ac3bf84c8921.js",
@@ -245,7 +245,7 @@
  },
  {
   "path": "js/dream.js",
-  "sha": "60c91d190c104a4c209c2b9ac583c939fb0cab59"
+  "sha": "b2523ced663e0405fe4067a366593f5d271ac90c"
  },
  {
   "path": "js/game.js",
@@ -253,7 +253,7 @@
  },
  {
   "path": "js/memory.js",
-  "sha": "e2c5884c27809dc1527105440e96f33e4ac2bbad"
+  "sha": "38ded35e3cb68fb9394a237737c4a5b2e62c6e4a"
  },
  {
   "path": "js/models.js",
