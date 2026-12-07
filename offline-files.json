@@ -108,6 +108,10 @@
   "sha": "071781662e1ab4b29a888d8aac661ffd0d985cb4"
  },
  {
+  "path": "assets/sprites/dream/players.webp",
+  "sha": "da0a1798b98646bbe80148c8fc6b741c12b5d5f0"
+ },
+ {
   "path": "assets/sprites/keeper/dive_left.png",
   "sha": "328ddb6838f23bf365ffecc2092fed3ac6b5ed11"
  },
@@ -225,7 +229,7 @@
  },
  {
   "path": "enhancements.css",
-  "sha": "3429b08b169316592dd75362bbb5476ab51670db"
+  "sha": "2c292f825d08c4d64668ef0456024e5ef3adfb86"
  },
  {
   "path": "home-images-ac3bf84c8921.js",
@@ -240,12 +244,16 @@
   "sha": "6fe3f86bda9647eacfa656dfb7959fd17e7b9335"
  },
  {
+  "path": "js/dream.js",
+  "sha": "60c91d190c104a4c209c2b9ac583c939fb0cab59"
+ },
+ {
   "path": "js/game.js",
   "sha": "e97a099245f4dcd637b7995e9f2426e3e93c7729"
  },
  {
   "path": "js/memory.js",
-  "sha": "dd825cba03dea2c01ea4be5ce9d6ca1fc53cb946"
+  "sha": "e2c5884c27809dc1527105440e96f33e4ac2bbad"
  },
  {
   "path": "js/models.js",
