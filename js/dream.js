@@ -58,10 +58,26 @@ export function openDream(bed) {
   if(state!=='play'&&state!=='pause')return;
   state='pause';menu('Traumpause',[
    ['Weiterspielen',resume],['Zielen: '+(manual?'Manuell':'Automatisch'),()=>{manual=!manual;pause();}],
-   ['Aufwachen',close]]);
+   ['Schadenswerte',()=>{
+    menu('Schadenswerte',[['Zurück',pause]]);
+    const list=document.createElement('p');
+    list.textContent=['Standardschuss: '+(2*(1+.25*skills[3])).toLocaleString('de-DE')+' Schaden',...dreamSkills.flatMap(([name],i)=>skills[i]?[name+': '+damageInfo(i,skills[i])]:[])].join(' · ');
+    panel.insertBefore(list,panel.querySelector('button'));
+   }],['Aufwachen',close]]);
  }
  function finish(win){
   state='end';menu(win?'Level 5 geschafft! Traumtorwart besiegt!':'Ronaldo wacht auf …',[['Zurück ins Wohnzimmer',close]]);
+ }
+ function damageInfo(i,rank){
+  const shotDamage=2*(1+.25*(i===3?rank:skills[3]));
+  const fmt=n=>n.toLocaleString('de-DE',{maximumFractionDigits:3});
+  if(i===7)return rank+' umlaufende Bälle · '+(2*rank)+' Schaden je Ball und Treffer';
+  if(i===16)return fmt(.2*rank*shotDamage)+' Schaden pro Sekunde in der Spur';
+  if(i===0)return fmt(shotDamage*.5)+' Flächenschaden beim Hauptball (50 % des jeweiligen Treffers)';
+  if(i===1)return rank+' Zusatzbälle mit je '+fmt(shotDamage*.5)+' Schaden';
+  if(i===15||i===14)return '0 direkter Schaden';
+  if(i<7)return fmt(shotDamage)+' Schaden pro Hauptball';
+  return '0 direkter Schaden';
  }
  function upgrade(){
   const choices=skills.map((n,i)=>i).filter(i=>skills[i]<3);
@@ -70,7 +86,7 @@ export function openDream(bed) {
   const buttons=[];
   while(choices.length&&buttons.length<3){
    const i=choices.splice(Math.floor(Math.random()*choices.length),1)[0];
-   buttons.push([dreamSkills[i][0]+' '+(skills[i]+1)+' · '+dreamSkills[i][1],()=>{
+   buttons.push([dreamSkills[i][0]+' '+(skills[i]+1)+' · '+dreamSkills[i][1]+' · '+damageInfo(i,skills[i]+1),()=>{
     skills[i]++;if(i===10){player.max+=20;player.hp+=20;}resume();
    }]);
   }
@@ -120,8 +136,8 @@ export function openDream(bed) {
  function update(dt,pad){
   elapsed+=dt;spawn-=dt;shot-=dt;kick-=dt;invincible-=dt;shield-=dt;regen+=dt;
   if(regen>=3){regen-=3;player.hp=Math.min(player.max,player.hp+skills[8]);}
-  if(!bossSpawned&&elapsed>=80&&enemies.length<15){spawnEnemy(true);bossSpawned=true;}
-  if(spawn<=0&&enemies.length<15&&!bossSpawned){spawnEnemy();spawn=1.6-level*.2;}
+  if(!bossSpawned&&elapsed>=80&&enemies.length<20){spawnEnemy(true);bossSpawned=true;}
+  if(spawn<=0&&enemies.length<20&&!bossSpawned){spawnEnemy();spawn=1.6-level*.2;}
   let dx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
   let dy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));
   let directed=false;

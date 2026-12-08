@@ -4,6 +4,32 @@ import {openDream} from "./dream.js";
 function mountSleepAction() {
   const walk = document.querySelector('#overlay .home-actions [data-ha="walk"]');
   if (!walk || walk.parentElement.querySelector('.dream-sleep')) return;
+  const room = document.querySelector('#home-room');
+  const wardrobe = room.querySelector('.room-wardrobe');
+  room.querySelector('.room-game-table')?.remove();
+  wardrobe.onclick = event => {
+    event.stopPropagation();
+    const chooser = document.createElement('dialog');
+    chooser.setAttribute('aria-label','Kleiderschrank');
+    chooser.innerHTML = '<h2>Kleiderschrank</h2><div class="home-actions"><button data-next="closet">Kleidung auswählen</button><button data-next="minigames">Minispiele</button><button>Zurück</button></div>';
+    room.after(chooser);
+    chooser.onclose = () => {chooser.remove();if(wardrobe.isConnected)wardrobe.focus();};
+    chooser.onclick = click => {
+      const button = click.target.closest('button');
+      if (!button) return;
+      click.stopPropagation();
+      chooser.close();
+      if (button.dataset.next) {
+        const action = document.createElement('button');
+        action.hidden = true;
+        action.dataset.ha = button.dataset.next;
+        room.after(action);
+        action.click();
+        action.remove();
+      }
+    };
+    chooser.showModal();
+  };
   const sleep = document.createElement('button');
   sleep.type = 'button';
   sleep.className = 'dream-sleep';

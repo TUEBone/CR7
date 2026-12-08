@@ -245,7 +245,7 @@
  },
  {
   "path": "js/dream.js",
-  "sha": "bec88c9935637fa12b7e3fd6f1e81b04fbfd01e4"
+  "sha": "9b1f7a4bcb05c33cdf4fff0eb2c5fb776a7f5755"
  },
  {
   "path": "js/game.js",
@@ -253,7 +253,7 @@
  },
  {
   "path": "js/memory.js",
-  "sha": "38ded35e3cb68fb9394a237737c4a5b2e62c6e4a"
+  "sha": "27cefbde1ff473cd3876b33015f839fb02a44c7b"
  },
  {
   "path": "js/models.js",
