@@ -36,7 +36,7 @@ function mountSleepAction() {
   sleep.textContent = '🌙 Schlafen';
   sleep.onclick = event => {
     event.stopPropagation();
-    openDream(sleep);
+    openDream(sleep,()=>sleep.dispatchEvent(new Event('dream-level-won',{bubbles:true})));
   };
   walk.after(sleep);
 }
@@ -144,7 +144,8 @@ const MOTIF_NAMES = [
 ];
 
 export class MemoryTable {
-  constructor() {
+  constructor(chargeRound) {
+    this.chargeRound=chargeRound;
     this.settings = {size: 0, opponent: 'computer', level: 'normal'};
   }
 
@@ -176,7 +177,7 @@ export class MemoryTable {
         <label data-memory-level>Computerstärke<select name="level">${Object.entries(LEVELS).map(([id, {label}]) =>
           `<option value="${id}">${label}</option>`).join('')}</select></label>
         <p>Decke zwei Karten auf. Bei einem Paar bist du noch einmal dran.</p>
-        <button class="primary" type="submit">Memory starten</button>
+        <button class="primary" type="submit">Memory starten · 10 Wohnmünzen</button>
       </form>`;
     const form = this.panel.querySelector('form');
     const fields = form.elements;
@@ -197,6 +198,11 @@ export class MemoryTable {
   }
 
   start() {
+    if(this.chargeRound && !this.chargeRound()){
+      let note=this.panel.querySelector('[data-fee-note]');
+      if(!note){note=document.createElement('p');note.dataset.feeNote='';note.setAttribute('role','status');this.panel.append(note);}
+      note.textContent='Für eine Runde brauchst du 10 Wohnmünzen.';return;
+    }
     clearTimeout(this.timer);
     const match = this.match = new MemoryMatch(this.settings);
     this.panel.innerHTML = `
@@ -204,7 +210,7 @@ export class MemoryTable {
       <div class="memory-board" style="--columns:${match.columns.short};--wide-columns:${match.columns.long}" aria-label="Memory-Karten">
         ${match.cards.map((_, i) => `<button type="button" class="memory-card" data-card="${i}"></button>`).join('')}
       </div>
-      <div class="memory-actions"><button type="button" data-memory-again hidden>Noch eine Runde</button>
+      <div class="memory-actions"><button type="button" data-memory-again hidden>Noch eine Runde · 10 Wohnmünzen</button>
       <button type="button" data-memory-settings>Einstellungen</button></div>`;
     this.buttons = [...this.panel.querySelectorAll('[data-card]')];
     this.panel.querySelector('.memory-board').addEventListener('click', event => {

@@ -8,14 +8,15 @@ const dreamSkills = [
  ['Sprintschnelligkeit','15 % schneller laufen.'], ['Sternenmagnet','Sterne aus größerer Entfernung einsammeln.'],
  ['Befreiungsschlag','Nach einem Treffer Gegner wegstoßen.'], ['SIUUU-Jubel','Jeder fünfte Sieg lähmt Gegner in der Nähe.'],
  ['Feuerspur','Deine Spur brennt drei Sekunden und verursacht pro Stufe 20 % deines Schussschadens je Sekunde.'],
- ['Sprungkraft','Ronaldos Landung erzeugt alle vier Sekunden eine Bodenwelle.']
+ ['Sprungkraft','Ronaldos Landung erzeugt alle vier Sekunden eine Bodenwelle.'],
+ ['Riesenball','Alle eigenen Fußbälle werden größer.']
 ];
 const dreamAsset = path => new URL(path,import.meta.url).href;
 const tau = 2*Math.PI;
 const bound = (x,lo,hi) => Math.max(lo,Math.min(hi,x));
 const distance = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
 
-export function openDream(bed) {
+export function openDream(bed,onLevelWon=()=>{}) {
  const dialog=document.createElement('dialog');
  dialog.id='dream-arena';
  dialog.setAttribute('aria-label','Ronaldos Traumstadion');
@@ -68,11 +69,12 @@ export function openDream(bed) {
    }],['Aufwachen',close]]);
  }
  function finish(win){
-  state='end';menu(win?'Level 5 geschafft! Traumtorwart besiegt!':'Ronaldo wacht auf …',[['Zurück ins Wohnzimmer',close]]);
+  state='end';menu(win?'Level 5 geschafft! +10 Wohnmünzen':'Ronaldo wacht auf …',[['Zurück ins Wohnzimmer',close]]);
  }
  function damageInfo(i,rank){
   const shotDamage=2*(1+.25*(i===3?rank:skills[3]));
   const fmt=n=>n.toLocaleString('de-DE',{maximumFractionDigits:3});
+  if(i===18)return [1,1.5,1.75,2][rank].toLocaleString('de-DE')+'× Balldurchmesser';
   if(i===17)return (2*rank)+' Flächenschaden im Radius von '+(55+5*rank);
   if(i===7)return rank+' umlaufende Bälle · '+(2*rank)+' Schaden je Ball und Treffer';
   if(i===16)return fmt(.2*rank*shotDamage)+' Schaden pro Sekunde in der Spur';
@@ -140,13 +142,14 @@ export function openDream(bed) {
   return {x:a.x+Math.cos(angle)*forward-Math.sin(angle)*bend,y:a.y+Math.sin(angle)*forward+Math.cos(angle)*bend};
  }
  function rebound(pos,limit){const span=limit-24,phase=((pos-12)%(2*span)+2*span)%(2*span);return 12+Math.min(phase,2*span-phase);}
- function bossBall(p,paint){if(paint)label(p,'⚽','#fff',28);return distance(player,p)<24;}
+ function ballScale(){return [1,1.5,1.75,2][skills[18]];}
+ function bossBall(p,paint){if(paint)label(p,'⚽','#fff',56);return distance(player,p)<38;}
  function special(e,paint){
   const a=e.attack,t=a.time;
   if(level===1){
    const y=a.targetY*height;
-   if(paint){ctx.fillStyle=t<2?'#ffcd394f':'#fd5537aa';ctx.fillRect(0,y-44,width,88);}
-   return t>=2 && Math.abs(player.y-y)<44;
+   if(paint){ctx.fillStyle=t<2?'#ffcd394f':'#fd5537aa';ctx.fillRect(0,y-88,width,176);}
+   return t>=2 && Math.abs(player.y-y)<88;
   }
   if(level===2 || (level===5 && t>=3)){
    const prep=level===2?0:3,progress=t-prep-1;
@@ -166,10 +169,14 @@ export function openDream(bed) {
    return touched;
   }
   if(level===4){
-   const start=a.side===1?0:height,y=start+a.side*height*bound((t-1)/5,0,1),gap=a.gap*width;
+   let touched=false;
+   for(let index=0;index<3;index++){
+   const age=t-index*2;if(age<0||age>6)continue;
+   const start=a.side===1?0:height,y=start+a.side*height*bound((age-1)/5,0,1),gap=bound(a.gap*width+(index===1?80:0),65,width-65);
    if(paint){ctx.fillStyle='#ffbc48aa';ctx.fillRect(0,y-12,gap-55,24);ctx.fillRect(gap+55,y-12,width-gap-55,24);
     for(let x=22;x<width;x+=42)if(Math.abs(x-gap)>70)sprite({x,y},4,Math.PI/2*a.side,40);}
-   return t>=1&&Math.abs(player.y-y)<24&&Math.abs(player.x-gap)>47;
+   touched ||= age>=1&&Math.abs(player.y-y)<24&&Math.abs(player.x-gap)>47;
+   }return touched;
   }
   let touched=false;
   for(const sign of [-1,1]){
@@ -189,7 +196,7 @@ export function openDream(bed) {
    a.angle=Math.atan2(player.y-e.y,player.x-e.x);a.range=distance(player,e)+120;
   }
   const touched=special(e,false);
-  if(a.time>[2.35,3.2,3.8,6.1,6.2][level-1]){e.attack=null;e.nextAttack=elapsed+3;}
+  if(a.time>[2.35,3.2,3.8,10.1,6.2][level-1]){e.attack=null;e.nextAttack=elapsed+3;}
   return touched;
  }
  function spawnEnemy(boss=false){
@@ -211,14 +218,24 @@ export function openDream(bed) {
   elapsed+=dt;spawn-=dt;shot-=dt;kick-=dt;invincible-=dt;shield-=dt;regen+=dt;
   if(regen>=3){regen-=3;player.hp=Math.min(player.max,player.hp+skills[8]);}
   const limit=[20,20,25,30,30][level-1];
-  if(!bossSpawned&&elapsed>=80&&enemies.length<limit){spawnEnemy(true);bossSpawned=true;}
-  if(spawn<=0&&enemies.length<limit&&!bossSpawned){spawnEnemy();spawn=1.6-level*.2;}
+  if(!bossSpawned && elapsed>=60){
+   if(enemies.length>=limit){
+    const farthest=enemies.reduce((a,b)=>distance(a,player)>distance(b,player)?a:b);
+    enemies.splice(enemies.indexOf(farthest),1);
+   }
+   spawnEnemy(true);bossSpawned=true;
+  }
+  if(spawn<=0&&enemies.length<limit-(elapsed>=56?1:0)&&!bossSpawned){spawnEnemy();spawn=1.6-level*.2;}
   let dx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
   let dy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));
   let directed=false;
   for(const s of sticks.values()){
    const x=s.aiming&&s.mouse?s.x-player.x:s.x-s.ox,y=s.aiming&&s.mouse?s.y-player.y:s.y-s.oy;
-   if(s.aiming&&Math.hypot(x,y)>4){aim=Math.atan2(y,x);directed=true;}
+   if(s.aiming&&Math.hypot(x,y)>4){
+    aim=Math.atan2(y,x);directed=true;
+    const length=Math.hypot(x,y);
+    if(!s.mouse&&length>40){s.ox=s.x-40*x/length;s.oy=s.y-40*y/length;}
+   }
    if(!s.aiming){const radius=40,scale=Math.max(radius,Math.hypot(x,y));dx+=x/scale;dy+=y/scale;
     if(scale>radius){s.ox=s.x-x*radius/scale;s.oy=s.y-y*radius/scale;}}
   }
@@ -231,6 +248,9 @@ export function openDream(bed) {
   const len=Math.hypot(dx,dy),speed=155*(1+.15*skills[12]);
   if(len>.1){heading=Math.atan2(dy,dx);walk+=dt*10;player.x=bound(player.x+dx/Math.max(1,len)*speed*dt,18,width-18);player.y=bound(player.y+dy/Math.max(1,len)*speed*dt,20,height-20);}
   else walk=0;
+  if(invincible<=0 && pitches[level-1][4].some(([x,y])=>((player.x-x*width)/32)**2+((player.y-y*height)/20)**2<=1)){
+   player.hp-=4;invincible=1;if(player.hp<=0){finish(false);return;}
+  }
   trail=trail.filter(flame=>(flame.life-=dt)>0);
   if(skills[16] && distance(previous,player)>0 && (!trail.length || distance(previous,trail[trail.length-1])>=9)){
    trail.push({...previous,life:3});
@@ -252,7 +272,7 @@ export function openDream(bed) {
     if(ball.x<5||ball.x>width-5)ball.vx*=-1;if(ball.y<5||ball.y>height-5)ball.vy*=-1;
     ball.x=bound(ball.x,5,width-5);ball.y=bound(ball.y,5,height-5);
    }
-   for(const e of enemies)if(e.hp>0&&!ball.hits.has(e)&&distance(ball,e)<(e.boss?30:19)){
+   for(const e of enemies)if(e.hp>0&&!ball.hits.has(e)&&distance(ball,e)<(e.boss?30:19)+9*(ballScale()-1)){
     ball.hits.add(e);hit(e,ball.damage);e.slow=skills[6]?2:0;
     if(skills[0]){const radius=48+12*skills[0];effects.push({x:e.x,y:e.y,radius,life:.2});
      for(const other of enemies)if(other!==e&&distance(e,other)<radius)hit(other,ball.damage*.5);}
@@ -277,7 +297,7 @@ export function openDream(bed) {
     hit(e,dt*.2*skills[16]*2*(1+.25*skills[3]));
    }
    orbitBalls.forEach((ball,index)=>{
-    if(elapsed >= (e.orbitReady[index] ?? 0) && distance(e,ball)<24){
+    if(elapsed >= (e.orbitReady[index] ?? 0) && distance(e,ball)<24+11.5*(ballScale()-1)){
      hit(e,2*skills[7]);
      e.orbitReady[index]=elapsed+.6;
     }
@@ -285,7 +305,7 @@ export function openDream(bed) {
    if(e.hp>0&&invincible<=0&&(attacking||distance(e,player)<(e.boss?34:22))){
     invincible=1;
     if(skills[9]&&shield<=0){shield=20/skills[9];continue;}
-    player.hp-=(5+2.5*e.type)*(1-.2*skills[11]);
+    player.hp-=(attacking?25:5+2.5*e.type)*(1-.2*skills[11]);
     if(skills[14])for(const other of enemies)if(distance(player,other)<85){const a=Math.atan2(other.y-player.y,other.x-player.x);other.x=bound(other.x+Math.cos(a)*45*skills[14],15,width-15);other.y=bound(other.y+Math.sin(a)*45*skills[14],15,height-15);}
     if(player.hp<=0){finish(false);return;}
    }
@@ -299,9 +319,10 @@ export function openDream(bed) {
   }
   drops=drops.filter(d=>!d.collected);
   if(completed){
+   onLevelWon();
    if(level===5){finish(true);return;}
    state='between';
-   menu('Level '+level+' geschafft!',[['Weiter zu Level '+(level+1),()=>{
+   menu('Level '+level+' geschafft! +10 Wohnmünzen',[['Weiter zu Level '+(level+1),()=>{
     level++;elapsed=0;nextWave=4;spawn=0;bossSpawned=false;enemies=[];balls=[];trail=[];effects=[];
     resume();upgrade();
    }]]);
@@ -321,11 +342,34 @@ export function openDream(bed) {
   ctx.drawImage(sheet,80*direction,80*row,80,80,p.x-size/2,p.y-size*.72,size,size);
  }
  function label(p,s,color,size){ctx.font='bold '+size+'px system-ui';ctx.textAlign='center';ctx.fillStyle=color;ctx.fillText(s,p.x,p.y);}
+ const pitches=[
+  ['Vulkanarena','#251e30','#302335','#ff582d',[[.23,.33],[.74,.65]]],
+  ['Nebelmoor','#263a40','#2b4446','#93ce50',[[.27,.68],[.73,.27],[.18,.32]]],
+  ['Dämmerwald','#355347','#395b4d','#ffc353',[[.26,.34],[.74,.38],[.55,.76]]],
+  ['Morgenwiese','#4a7758','#568360','#f5aa53',[[.25,.25],[.72,.65]]],
+  ['Sonnenstadion','#75a95b','#83b667','#f5b358',[[.24,.68],[.76,.32],[.55,.82]]]
+ ];
  function draw(){
-  ctx.fillStyle='#153e40';ctx.fillRect(0,0,width,height);
-  for(let i=0;i<10;i+=2){ctx.fillStyle='#194746';ctx.fillRect(0,i*height/10,width,height/10);}
+  const [name,base,stripe,color,pools]=pitches[level-1];ctx.fillStyle=base;ctx.fillRect(0,0,width,height);
+  for(let i=0;i<10;i+=2){ctx.fillStyle=stripe;ctx.fillRect(0,i*height/10,width,height/10);}
+  ctx.save();
+  const light=ctx.createRadialGradient(width*.78,height*.12,5,width*.78,height*.12,width*.8);
+  light.addColorStop(0,['#ce42382a','#adc3cc32','#b68bc642','#ffe3aa60','#ffefaf88'][level-1]);
+  light.addColorStop(1,'transparent');ctx.fillStyle=light;ctx.fillRect(0,0,width,height);
+  const motif=['✦','≈','♠','❧','✿'][level-1];
+  ctx.globalAlpha=.32;
+  for(let i=0;i<16;i++){
+   const x=(i+.5)*width/16;
+   label({x,y:height-16-(i%3)*6},motif,['#f99874','#c0d7dc','#082f28','#ebf1b6','#fff4ba'][level-1],17+i%4*3);
+  }
+  ctx.restore();
   ctx.strokeStyle='#80bba577';ctx.lineWidth=3;ctx.strokeRect(12,12,width-24,height-24);
   ctx.beginPath();ctx.moveTo(12,height/2);ctx.lineTo(width-12,height/2);ctx.stroke();ctx.beginPath();ctx.arc(width/2,height/2,65,0,tau);ctx.stroke();
+  for(const [x,y] of pools){
+   ctx.fillStyle='#392f3f';ctx.beginPath();ctx.ellipse(x*width,y*height,34,22,-.2,0,tau);ctx.fill();
+   ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x*width,y*height,30,18,-.2,0,tau);ctx.fill();
+   label({x:x*width,y:y*height+6},'≈','#612f36',23);
+  }
   for(const flame of trail){
    ctx.globalAlpha=Math.min(.85,flame.life);
    ctx.fillStyle='#ff6228';ctx.beginPath();ctx.arc(flame.x,flame.y,10,0,tau);ctx.fill();
@@ -341,11 +385,11 @@ export function openDream(bed) {
    }else sprite(e,e.type+3,e.angle,e.boss?88:55);if(e.boss){label({x:e.x,y:e.y-70},badges[level-1]+' '+bossNames[level-1],'#ffdf85',17);ctx.fillStyle='#ffd260';ctx.fillRect(e.x-25,e.y-64,50*e.hp/e.max,4);}}
   ctx.globalAlpha=invincible>0?.65:1;sprite(player,kick>0?2:walk?1:0,kick>0?aim:walk?heading:aim,60+Math.sin(walk)*1.5);ctx.globalAlpha=1;
   if(skills[9]&&shield<=0){ctx.strokeStyle='#82dcff';ctx.beginPath();ctx.arc(player.x,player.y-8,29,0,tau);ctx.stroke();}
-  for(const b of balls)label(b,'⚽','#fff',18);
-  for(const ball of satellites())label(ball,'⚽','#fff',23);
+  for(const b of balls)label(b,'⚽','#fff',18*ballScale());
+  for(const ball of satellites())label(ball,'⚽','#fff',23*ballScale());
   for(const e of effects){ctx.strokeStyle=e.wave?'#a7f4ff':'#ffcb5c';ctx.beginPath();ctx.arc(e.x,e.y,e.radius*(1-e.life/(e.wave?.45:.21)),0,tau);ctx.stroke();}
   for(const s of sticks.values()){ctx.strokeStyle='#ffffff88';ctx.beginPath();ctx.arc(s.ox,s.oy,33,0,tau);ctx.stroke();}
-  hud.textContent='♥ '+Math.max(0,Math.ceil(player.hp))+' · ★ '+stars+'/'+cost+' · Level '+level+'/5 · '+(bossSpawned?'Boss':Math.max(0,Math.ceil(80-elapsed))+' s');
+  hud.textContent='♥ '+Math.max(0,Math.ceil(player.hp))+' · ★ '+stars+'/'+cost+' · '+name+' · Level '+level+'/5 · '+(bossSpawned?'Boss':Math.max(0,Math.ceil(60-elapsed))+' s');
  }
  function frame(now){
   if(state==='closed')return;

@@ -92,12 +92,28 @@
   "sha": "451de29110bbb2bff6efa07c93b80ef2295c9fe5"
  },
  {
+  "path": "assets/sprites/defender/idle_front-mask-original.webp",
+  "sha": "578a4cd39b22195c016202568975b0295720b45a"
+ },
+ {
+  "path": "assets/sprites/defender/idle_front-original.webp",
+  "sha": "32bb40dc8534fbce1225be5f35e746ab89c2291b"
+ },
+ {
   "path": "assets/sprites/defender/idle_front.png",
   "sha": "56de2a1e0060062392215aa354a944467d654ed3"
  },
  {
   "path": "assets/sprites/defender/jump_front.png",
   "sha": "e554808dc2c1fa93b7e6a46925fbfd288a26f985"
+ },
+ {
+  "path": "assets/sprites/defender/run_back-mask-original.webp",
+  "sha": "4b05ac8c89679cbff9908c1ab734052d2e37626c"
+ },
+ {
+  "path": "assets/sprites/defender/run_back-original.webp",
+  "sha": "7f1ee429aa9d958e206db22d17e22c4b8379f188"
  },
  {
   "path": "assets/sprites/defender/run_back.png",
@@ -112,24 +128,72 @@
   "sha": "da0a1798b98646bbe80148c8fc6b741c12b5d5f0"
  },
  {
+  "path": "assets/sprites/keeper/dive_left-mask-original.webp",
+  "sha": "3b46f89ceee45810591ca3457ac4f915d3bb9da2"
+ },
+ {
+  "path": "assets/sprites/keeper/dive_left-original.webp",
+  "sha": "b750fb9686bc5b3c7aef8a0df4629fb2dbd963dd"
+ },
+ {
   "path": "assets/sprites/keeper/dive_left.png",
   "sha": "328ddb6838f23bf365ffecc2092fed3ac6b5ed11"
+ },
+ {
+  "path": "assets/sprites/keeper/dive_right-mask-original.webp",
+  "sha": "ce97eaea4007d55892700c13d24f3cf50d1106f7"
+ },
+ {
+  "path": "assets/sprites/keeper/dive_right-original.webp",
+  "sha": "08057b6365544019f89d8f54238d6003c58dac2c"
  },
  {
   "path": "assets/sprites/keeper/dive_right.png",
   "sha": "b0182ac76afabe091aaeb2dff0ea82babdf27446"
  },
  {
+  "path": "assets/sprites/keeper/idle_front-mask-original.webp",
+  "sha": "40611ecdcf4525ae16879c0fce959c95f56a0f01"
+ },
+ {
+  "path": "assets/sprites/keeper/idle_front-original.webp",
+  "sha": "1dcf8dba41cf3df8c8d4517a03e16bd9bf910a02"
+ },
+ {
   "path": "assets/sprites/keeper/idle_front.png",
   "sha": "5a779c2d3778e7fe48b301603fedd8db24025339"
+ },
+ {
+  "path": "assets/sprites/keeper/jump_front-mask-original.webp",
+  "sha": "03deac217e431353b459c8d307a895880143921d"
+ },
+ {
+  "path": "assets/sprites/keeper/jump_front-original.webp",
+  "sha": "daeb03203210a17a8aff3a05fdabf5ab6d1ad022"
  },
  {
   "path": "assets/sprites/keeper/jump_front.png",
   "sha": "4788b27bb5178c8be9182b925797fc896b1ad4a3"
  },
  {
+  "path": "assets/sprites/messi/idle_front-mask-original.webp",
+  "sha": "a1772fd483dde58e9e3a3d8221c6f8de26358f47"
+ },
+ {
+  "path": "assets/sprites/messi/idle_front-original.webp",
+  "sha": "478162cddc9236cc00f271880cbfa23051f70742"
+ },
+ {
   "path": "assets/sprites/messi/idle_front.png",
   "sha": "0576ab572c6f130c9bc792202dadc6e8c94a65f8"
+ },
+ {
+  "path": "assets/sprites/messi/run_back-mask-original.webp",
+  "sha": "9237a963771d8c53d8581260491d7c31307bfb9f"
+ },
+ {
+  "path": "assets/sprites/messi/run_back-original.webp",
+  "sha": "5aa0ed09218a9b7c08fd75f0813c2b5752fa7e99"
  },
  {
   "path": "assets/sprites/messi/run_back.png",
@@ -156,6 +220,14 @@
   "sha": "6175ed40a1bddea705e749afd21b0d02d026b57d"
  },
  {
+  "path": "assets/sprites/ronaldo/celebrate_front-mask-original.webp",
+  "sha": "eb64fe75ea38ccbef0dd8297505c9c5b37a3a5d9"
+ },
+ {
+  "path": "assets/sprites/ronaldo/celebrate_front-original.webp",
+  "sha": "cbc7b7ae0a370b76a3b04fef5350b8d88b7c9222"
+ },
+ {
   "path": "assets/sprites/ronaldo/celebrate_front.png",
   "sha": "a9945eefe17f858ca9efafd23996fec75152a7ee"
  },
@@ -168,16 +240,48 @@
   "sha": "5a8a35d36868e2d14ae790de34b7d9fe0bbc1a7b"
  },
  {
+  "path": "assets/sprites/ronaldo/header_left-mask-original.webp",
+  "sha": "096b17b89f678224a45003a058e51c838e03d0f4"
+ },
+ {
+  "path": "assets/sprites/ronaldo/header_left-original.webp",
+  "sha": "314b52ff1a8ede6c63202c1838d7424ca88d934d"
+ },
+ {
   "path": "assets/sprites/ronaldo/header_left.png",
   "sha": "d48daa03f6d3ae91cd7ee8646a8c4afa859c6941"
+ },
+ {
+  "path": "assets/sprites/ronaldo/header_right-mask-original.webp",
+  "sha": "07ff23d448521b51b19df3876519de2ba63fdbcb"
+ },
+ {
+  "path": "assets/sprites/ronaldo/header_right-original.webp",
+  "sha": "56bf54f0654d82cdab326669f876db9080fd86e0"
  },
  {
   "path": "assets/sprites/ronaldo/header_right.png",
   "sha": "c542bc42c20b5d368d03fe9eb287ac39524ab2c9"
  },
  {
+  "path": "assets/sprites/ronaldo/header_up-mask-original.webp",
+  "sha": "56c7896af53c42ddf26d6d4a76d75641cb431618"
+ },
+ {
+  "path": "assets/sprites/ronaldo/header_up-original.webp",
+  "sha": "9e9c62633fc140d1b799dfbceaca19bc51a8eb32"
+ },
+ {
   "path": "assets/sprites/ronaldo/header_up.png",
   "sha": "2eeaed64a7029e72936e31102ad7a98cbf5bb9ef"
+ },
+ {
+  "path": "assets/sprites/ronaldo/idle_front-mask-original.webp",
+  "sha": "7876f4739c6f90536353e1a4e934913f09ee6393"
+ },
+ {
+  "path": "assets/sprites/ronaldo/idle_front-original.webp",
+  "sha": "edb8bffa46f3432cecaff698c4614ab0de29bc17"
  },
  {
   "path": "assets/sprites/ronaldo/idle_front.png",
@@ -192,6 +296,14 @@
   "sha": "58c978b88496d52a4593ae45dea0c29ea888b83e"
  },
  {
+  "path": "assets/sprites/ronaldo/run_front-mask-original.webp",
+  "sha": "38df1543d57ce6f9b0e815af2859559f8a902235"
+ },
+ {
+  "path": "assets/sprites/ronaldo/run_front-original.webp",
+  "sha": "b83fd5d89881c735bc4e2eaea2fcd156e7ee04fe"
+ },
+ {
   "path": "assets/sprites/ronaldo/run_front.png",
   "sha": "d8c4d38136b659cf439be79a9c2936f151994190"
  },
@@ -200,8 +312,24 @@
   "sha": "9778c45694a5f4e24ace3bfe8e15b117b8ab4442"
  },
  {
+  "path": "assets/sprites/ronaldo/run_right_side-mask-original.webp",
+  "sha": "c9379cbf78aab35c730769670458788fac5dd543"
+ },
+ {
+  "path": "assets/sprites/ronaldo/run_right_side-original.webp",
+  "sha": "bcaa3755f4fcbc7fd3a97856e1cf1a68a6753de0"
+ },
+ {
   "path": "assets/sprites/ronaldo/run_right_side.png",
   "sha": "7233f739a178b017785b6ecb273072c2e310abc0"
+ },
+ {
+  "path": "assets/sprites/ronaldo/shoot_side-mask-original.webp",
+  "sha": "a5446b0b3af5af536287de6c1dc9b77bf4b73e59"
+ },
+ {
+  "path": "assets/sprites/ronaldo/shoot_side-original.webp",
+  "sha": "c5d6dfcc5964ebbd76f7fbfcfd64382d6edc9bdb"
  },
  {
   "path": "assets/sprites/ronaldo/shoot_side.png",
@@ -245,15 +373,15 @@
  },
  {
   "path": "js/dream.js",
-  "sha": "698da9f834738c4133f0baa2a2bcade501941693"
+  "sha": "5ed36bc6920c67db1f82ddd4e9987045aec3b32c"
  },
  {
   "path": "js/game.js",
-  "sha": "e97a099245f4dcd637b7995e9f2426e3e93c7729"
+  "sha": "c3db0fde5a3572b44b9ea43e1c36832dbeefe440"
  },
  {
   "path": "js/memory.js",
-  "sha": "27cefbde1ff473cd3876b33015f839fb02a44c7b"
+  "sha": "7ed92d7f11866b4954d4435ea9c98a1faa20465a"
  },
  {
   "path": "js/models.js",
