@@ -7,7 +7,8 @@ const dreamSkills = [
  ['Kondition','20 zusätzliche Lebenspunkte.'], ['Zweikampfstärke','20 % weniger Kontaktschaden.'],
  ['Sprintschnelligkeit','15 % schneller laufen.'], ['Sternenmagnet','Sterne aus größerer Entfernung einsammeln.'],
  ['Befreiungsschlag','Nach einem Treffer Gegner wegstoßen.'], ['SIUUU-Jubel','Jeder fünfte Sieg lähmt Gegner in der Nähe.'],
- ['Feuerspur','Deine Spur brennt drei Sekunden und verursacht pro Stufe 20 % deines Schussschadens je Sekunde.']
+ ['Feuerspur','Deine Spur brennt drei Sekunden und verursacht pro Stufe 20 % deines Schussschadens je Sekunde.'],
+ ['Sprungkraft','Ronaldos Landung erzeugt alle vier Sekunden eine Bodenwelle.']
 ];
 const dreamAsset = path => new URL(path,import.meta.url).href;
 const tau = 2*Math.PI;
@@ -31,6 +32,7 @@ export function openDream(bed) {
  let spawn=0,shot=0,kick=0,invincible=0,shield=0,regen=0,kills=0,stars=0,cost=5;
  let aim=Math.PI/2,manual=false,walk=0,heading=aim,locked=false,gamepadPause=false,menuPad=false;
  const player={x:0,y:0,hp:120,max:120}, skills=Array(dreamSkills.length).fill(0);
+ let nextWave=4;
  let enemies=[],balls=[],drops=[],effects=[],trail=[];
  function resize(){
   const oldW=width,oldH=height,scale=640/Math.min(canvas.clientWidth||1,canvas.clientHeight||1);
@@ -71,6 +73,7 @@ export function openDream(bed) {
  function damageInfo(i,rank){
   const shotDamage=2*(1+.25*(i===3?rank:skills[3]));
   const fmt=n=>n.toLocaleString('de-DE',{maximumFractionDigits:3});
+  if(i===17)return (2*rank)+' Flächenschaden im Radius von '+(55+5*rank);
   if(i===7)return rank+' umlaufende Bälle · '+(2*rank)+' Schaden je Ball und Treffer';
   if(i===16)return fmt(.2*rank*shotDamage)+' Schaden pro Sekunde in der Spur';
   if(i===0)return fmt(shotDamage*.5)+' Flächenschaden beim Hauptball (50 % des jeweiligen Treffers)';
@@ -87,7 +90,7 @@ export function openDream(bed) {
   while(choices.length&&buttons.length<3){
    const i=choices.splice(Math.floor(Math.random()*choices.length),1)[0];
    buttons.push([dreamSkills[i][0]+' '+(skills[i]+1)+' · '+dreamSkills[i][1]+' · '+damageInfo(i,skills[i]+1),()=>{
-    skills[i]++;if(i===10){player.max+=20;player.hp+=20;}resume();
+    skills[i]++;if(i===17 && skills[i]===1)nextWave=elapsed+4;if(i===10){player.max+=20;player.hp+=20;}resume();
    }]);
   }
   menu('Wähle deinen Traumskill',buttons);
@@ -190,11 +193,13 @@ export function openDream(bed) {
   return touched;
  }
  function spawnEnemy(boss=false){
-  const types=Math.min(level,3);
-  const type=boss?types-1:Math.floor(Math.random()*types),edge=Math.floor(Math.random()*4);
+  const highest=level-1,oldest=highest-2;
+  let type=boss?Math.min(highest,2):Math.max(0,highest-Math.floor(Math.random()*2));
+  if(!boss && oldest>=0 && Math.random()<.16 && enemies.filter(e=>e.type===oldest).length<5)type=oldest;
+  const edge=Math.floor(Math.random()*4);
   const x=edge<2?(edge===0?18:width-18):Math.random()*(width-36)+18;
   const y=edge>=2?(edge===2?18:height-18):Math.random()*(height-36)+18;
-  const hp=(10+5*type)*(boss?3:1);
+  const hp=boss?(10+5*type)*15:[10,15,20,30,40][type];
   enemies.push({x,y,type,boss,nextAttack:elapsed+1,hp,max:hp,slow:0,stun:0,orbitReady:[],angle:0});
  }
  function hit(e,damage){if(e.hp<=0)return;e.hp-=damage;
@@ -205,8 +210,9 @@ export function openDream(bed) {
  function update(dt,pad){
   elapsed+=dt;spawn-=dt;shot-=dt;kick-=dt;invincible-=dt;shield-=dt;regen+=dt;
   if(regen>=3){regen-=3;player.hp=Math.min(player.max,player.hp+skills[8]);}
-  if(!bossSpawned&&elapsed>=80&&enemies.length<20){spawnEnemy(true);bossSpawned=true;}
-  if(spawn<=0&&enemies.length<20&&!bossSpawned){spawnEnemy();spawn=1.6-level*.2;}
+  const limit=[20,20,25,30,30][level-1];
+  if(!bossSpawned&&elapsed>=80&&enemies.length<limit){spawnEnemy(true);bossSpawned=true;}
+  if(spawn<=0&&enemies.length<limit&&!bossSpawned){spawnEnemy();spawn=1.6-level*.2;}
   let dx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
   let dy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));
   let directed=false;
@@ -254,6 +260,12 @@ export function openDream(bed) {
    }
   }
   balls=balls.filter(b=>b.life>0);effects=effects.filter(e=>(e.life-=dt)>0);
+  if(skills[17] && elapsed>=nextWave){
+   nextWave=elapsed+4;
+   const radius=55+5*skills[17];
+   effects.push({x:player.x,y:player.y,radius,life:.45,wave:true});
+   for(const e of enemies)if(distance(player,e)<=radius)hit(e,2*skills[17]);
+  }
   const orbitBalls=satellites();
   for(const e of enemies){
    if(e.hp<=0)continue;
@@ -290,7 +302,7 @@ export function openDream(bed) {
    if(level===5){finish(true);return;}
    state='between';
    menu('Level '+level+' geschafft!',[['Weiter zu Level '+(level+1),()=>{
-    level++;elapsed=0;spawn=0;bossSpawned=false;enemies=[];balls=[];trail=[];effects=[];
+    level++;elapsed=0;nextWave=4;spawn=0;bossSpawned=false;enemies=[];balls=[];trail=[];effects=[];
     resume();upgrade();
    }]]);
    return;
@@ -322,12 +334,16 @@ export function openDream(bed) {
   ctx.globalAlpha=1;
   for(const e of enemies)if(e.boss&&e.attack)special(e,true);
   for(const d of drops)label(d,'★','#ffdc60',21);
-  for(const e of enemies){sprite(e,e.type+3,e.angle,e.boss?88:55);if(e.boss){label({x:e.x,y:e.y-70},badges[level-1]+' '+bossNames[level-1],'#ffdf85',17);ctx.fillStyle='#ffd260';ctx.fillRect(e.x-25,e.y-64,50*e.hp/e.max,4);}}
+  for(const e of enemies){if(e.type>=3){
+    ctx.save();ctx.filter=e.type===3?'hue-rotate(135deg) saturate(1.7)':'hue-rotate(290deg) saturate(2)';
+    sprite(e,5,e.angle,e.type===3?62:69);ctx.restore();
+    label({x:e.x,y:e.y-44},e.type===3?'◆':'♛',e.type===3?'#5affce':'#ff85bf',16);
+   }else sprite(e,e.type+3,e.angle,e.boss?88:55);if(e.boss){label({x:e.x,y:e.y-70},badges[level-1]+' '+bossNames[level-1],'#ffdf85',17);ctx.fillStyle='#ffd260';ctx.fillRect(e.x-25,e.y-64,50*e.hp/e.max,4);}}
   ctx.globalAlpha=invincible>0?.65:1;sprite(player,kick>0?2:walk?1:0,kick>0?aim:walk?heading:aim,60+Math.sin(walk)*1.5);ctx.globalAlpha=1;
   if(skills[9]&&shield<=0){ctx.strokeStyle='#82dcff';ctx.beginPath();ctx.arc(player.x,player.y-8,29,0,tau);ctx.stroke();}
   for(const b of balls)label(b,'⚽','#fff',18);
   for(const ball of satellites())label(ball,'⚽','#fff',23);
-  for(const e of effects){ctx.strokeStyle='#ffcb5c';ctx.beginPath();ctx.arc(e.x,e.y,e.radius*(1-e.life/.21),0,tau);ctx.stroke();}
+  for(const e of effects){ctx.strokeStyle=e.wave?'#a7f4ff':'#ffcb5c';ctx.beginPath();ctx.arc(e.x,e.y,e.radius*(1-e.life/(e.wave?.45:.21)),0,tau);ctx.stroke();}
   for(const s of sticks.values()){ctx.strokeStyle='#ffffff88';ctx.beginPath();ctx.arc(s.ox,s.oy,33,0,tau);ctx.stroke();}
   hud.textContent='♥ '+Math.max(0,Math.ceil(player.hp))+' · ★ '+stars+'/'+cost+' · Level '+level+'/5 · '+(bossSpawned?'Boss':Math.max(0,Math.ceil(80-elapsed))+' s');
  }
@@ -344,7 +360,7 @@ export function openDream(bed) {
  }
  menu('🛏️ Ronaldo träumt …',[]);
  sheet.onload=()=>{if(state!=='sleep')return;const sleeper=document.createElement('div');sleeper.className='dream-sleeper';const portrait=document.createElement('canvas');portrait.width=80;portrait.height=80;portrait.getContext('2d').drawImage(sheet,0,0,80,80,0,0,80,80);sleeper.append(portrait);panel.prepend(sleeper);const hint=document.createElement('p');hint.textContent='Zum Laufen ziehen · Ronaldo schießt automatisch';panel.append(hint);
-  setTimeout(()=>{if(state==='sleep'){resume();raf=requestAnimationFrame(frame);}},1400);};
+  setTimeout(()=>{if(state==='sleep'){resume();raf=requestAnimationFrame(frame);}},3000);};
  sheet.onerror=()=>{if(state==='sleep'){state='end';menu('Traumfiguren konnten nicht geladen werden.',[['Zurück ins Wohnzimmer',close]]);}};
  sheet.src=dreamAsset('../assets/sprites/dream/players.webp');
  return close;
