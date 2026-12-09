@@ -48,6 +48,10 @@
   "sha": "a8e600d8e86b1e4b2a968ae3fb159494e3327136"
  },
  {
+  "path": "assets/home/parquet.jpg",
+  "sha": "43eb2872d9a8183911ac4d5e4ecc07bcbe5bd90b"
+ },
+ {
   "path": "assets/home/pet-shower-closeup.png",
   "sha": "58643cf4c65241b35702a1c2337f8268ec25ff5b"
  },
@@ -205,19 +209,19 @@
  },
  {
   "path": "assets/sprites/messi/run_right_side-mask.webp",
-  "sha": "2cfb45f9c2fc1d0a58762e56b6ca418553a16c9c"
+  "sha": "a7f0dd7750e5e96bd91fc2cf2a40bfdcfb3f7081"
  },
  {
   "path": "assets/sprites/messi/run_right_side.webp",
-  "sha": "b932dbe0a5ac282c04199a57c559c1fe09e72480"
+  "sha": "5381747b75fc74c343410a355eba5b3c861d341e"
  },
  {
   "path": "assets/sprites/messi/shoot_side-mask.webp",
-  "sha": "081f50aaf3a17d3b4546b3ba62d7f8dce45cf902"
+  "sha": "76a04988625ce4a452aa0ea10663a965db33f69b"
  },
  {
   "path": "assets/sprites/messi/shoot_side.webp",
-  "sha": "3234f352b9399d165b83b1789150e411b885198f"
+  "sha": "b896f4ed8728f2cb7c1546e7a237585f9767d3f0"
  },
  {
   "path": "assets/sprites/ronaldo/celebrate_front-mask-original.webp",
@@ -357,7 +361,7 @@
  },
  {
   "path": "enhancements.css",
-  "sha": "a38af2a029b1fc488d682d7a3981b2b8828fa2fc"
+  "sha": "e9baafdc699c140e6096fef7fc0978fbb6e320af"
  },
  {
   "path": "home-images-ac3bf84c8921.js",
@@ -381,7 +385,7 @@
  },
  {
   "path": "js/memory.js",
-  "sha": "a2aaafd9165e2d0fbc4867458a7af6b05779a205"
+  "sha": "b904e66e25c643ebcd4b93fbf52823246165a53f"
  },
  {
   "path": "js/models.js",

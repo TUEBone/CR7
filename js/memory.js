@@ -5,6 +5,14 @@ function mountSleepAction() {
   const walk = document.querySelector('#overlay .home-actions [data-ha="walk"]');
   if (!walk || walk.parentElement.querySelector('.dream-sleep')) return;
   const room = document.querySelector('#home-room');
+  const furnishing = document.createElement('div');
+  furnishing.className = 'room-interior';
+  furnishing.style.backgroundImage = room.style.backgroundImage;
+  room.style.removeProperty('background-image');
+  for (const child of [...room.children]) {
+    if (!child.classList.contains('room-pet')) furnishing.append(child);
+  }
+  room.prepend(furnishing);
   const wardrobe = room.querySelector('.room-wardrobe');
   room.querySelector('.room-game-table')?.remove();
   wardrobe.onclick = event => {
