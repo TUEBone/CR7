@@ -297,3 +297,9 @@ body.home-expanded #stage{max-width:none}
 .dream-sleeper:after {content:'★';color:#f6dfa2;text-align:center;padding-top:30px;font:26px Georgia;position:absolute;inset:47px 0 0;border-top:9px solid #98c5d0;border-radius:9px;background:repeating-linear-gradient(90deg,transparent 0 21px,#95c8d326 22px 23px),linear-gradient(100deg,#234a62,#47788a 50%,#274f66);box-shadow:0 -1px 3px #334a5480;animation:dream-cover 1.35s ease-out}
 @keyframes dream-lie {from{transform:translate(58px,40px) rotate(25deg);opacity:.2}}
 @keyframes dream-cover {from{transform:translateY(45px)}}
+
+#overlay.home-mode:has(#home-root[data-scene="room"]) {position:fixed;inset:0;z-index:100;width:100vw;height:100dvh;max-width:none;box-sizing:border-box;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));background:#f7eddb}
+#home-root[data-scene="room"].pinned-home {max-width:none;width:100%;margin:auto}
+#home-root[data-scene="room"] .home-fixed-preview #home-room {width:min(100%,80dvh);max-height:none}
+#home-root[data-scene="room"] .home-actions {display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:5px}
+@media(min-aspect-ratio:4/3){#home-root[data-scene="room"].pinned-home{display:grid;grid-template-columns:minmax(0,2fr) minmax(210px,1fr)}#home-root[data-scene="room"] .home-fixed-preview #home-room{width:min(100%,115dvh)}}

@@ -33,6 +33,7 @@ export function openDream(bed,onLevelWon=()=>{}) {
  let spawn=0,shot=0,kick=0,invincible=0,shield=0,regen=0,kills=0,stars=0,cost=5;
  let aim=Math.PI/2,manual=false,walk=0,heading=aim,locked=false,gamepadPause=false,menuPad=false;
  const player={x:0,y:0,hp:120,max:120}, skills=Array(dreamSkills.length).fill(0);
+ let horde=false;
  let nextWave=4;
  let enemies=[],balls=[],drops=[],effects=[],trail=[];
  function resize(){
@@ -218,14 +219,14 @@ export function openDream(bed,onLevelWon=()=>{}) {
   elapsed+=dt;spawn-=dt;shot-=dt;kick-=dt;invincible-=dt;shield-=dt;regen+=dt;
   if(regen>=3){regen-=3;player.hp=Math.min(player.max,player.hp+skills[8]);}
   const limit=[20,20,25,30,30][level-1];
-  if(!bossSpawned && elapsed>=60){
+  if(!horde && !bossSpawned && elapsed>=60){
    if(enemies.length>=limit){
     const farthest=enemies.reduce((a,b)=>distance(a,player)>distance(b,player)?a:b);
     enemies.splice(enemies.indexOf(farthest),1);
    }
    spawnEnemy(true);bossSpawned=true;
   }
-  if(spawn<=0&&enemies.length<limit-(elapsed>=56?1:0)&&!bossSpawned){spawnEnemy();spawn=1.6-level*.2;}
+  if(spawn<=0&&(horde || (enemies.length<limit-(elapsed>=56?1:0)&&!bossSpawned))){spawnEnemy();spawn=horde?Math.max(.22,.6-elapsed*.001):1.6-level*.2;}
   let dx=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
   let dy=Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));
   let directed=false;
@@ -248,7 +249,7 @@ export function openDream(bed,onLevelWon=()=>{}) {
   const len=Math.hypot(dx,dy),speed=155*(1+.15*skills[12]);
   if(len>.1){heading=Math.atan2(dy,dx);walk+=dt*10;player.x=bound(player.x+dx/Math.max(1,len)*speed*dt,18,width-18);player.y=bound(player.y+dy/Math.max(1,len)*speed*dt,20,height-20);}
   else walk=0;
-  if(invincible<=0 && pitches[level-1][4].some(([x,y])=>((player.x-x*width)/32)**2+((player.y-y*height)/20)**2<=1)){
+  if(invincible<=0 && hazards().some(({x,y,alpha})=>alpha>=.99 && ((player.x-x*width)/32)**2+((player.y-y*height)/20)**2<=1)){
    player.hp-=4;invincible=1;if(player.hp<=0){finish(false);return;}
   }
   trail=trail.filter(flame=>(flame.life-=dt)>0);
@@ -320,7 +321,11 @@ export function openDream(bed,onLevelWon=()=>{}) {
   drops=drops.filter(d=>!d.collected);
   if(completed){
    onLevelWon();
-   if(level===5){finish(true);return;}
+   if(level===5){
+    state='between';menu('Level 5 geschafft! +10 Wohnmünzen',[
+     ['Aufwachen',close],['Hordenmodus',()=>{horde=true;elapsed=0;nextWave=4;spawn=0;enemies=[];balls=[];effects=[];trail=[];resume();}]
+    ]);return;
+   }
    state='between';
    menu('Level '+level+' geschafft! +10 Wohnmünzen',[['Weiter zu Level '+(level+1),()=>{
     level++;elapsed=0;nextWave=4;spawn=0;bossSpawned=false;enemies=[];balls=[];trail=[];effects=[];
@@ -349,6 +354,14 @@ export function openDream(bed,onLevelWon=()=>{}) {
   ['Morgenwiese','#4a7758','#568360','#f5aa53',[[.25,.25],[.72,.65]]],
   ['Sonnenstadion','#75a95b','#83b667','#f5b358',[[.24,.68],[.76,.32],[.55,.82]]]
  ];
+ function hazards(){
+  const phase=elapsed%12,cycle=Math.floor(elapsed/12)+(phase>=11?1:0);
+  const alpha=phase<10?1:Math.abs(phase-11);
+  return pitches[level-1][4].map(([x,y],i)=>({
+   x:cycle?.12+.76*((x+cycle*.381966)%1):x,
+   y:cycle?.12+.76*((y+cycle*.618034)%1):y,alpha,i
+  }));
+ }
  function draw(){
   const [name,base,stripe,color,pools]=pitches[level-1];ctx.fillStyle=base;ctx.fillRect(0,0,width,height);
   for(let i=0;i<10;i+=2){ctx.fillStyle=stripe;ctx.fillRect(0,i*height/10,width,height/10);}
@@ -365,10 +378,17 @@ export function openDream(bed,onLevelWon=()=>{}) {
   ctx.restore();
   ctx.strokeStyle='#80bba577';ctx.lineWidth=3;ctx.strokeRect(12,12,width-24,height-24);
   ctx.beginPath();ctx.moveTo(12,height/2);ctx.lineTo(width-12,height/2);ctx.stroke();ctx.beginPath();ctx.arc(width/2,height/2,65,0,tau);ctx.stroke();
-  for(const [x,y] of pools){
-   ctx.fillStyle='#392f3f';ctx.beginPath();ctx.ellipse(x*width,y*height,34,22,-.2,0,tau);ctx.fill();
-   ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x*width,y*height,30,18,-.2,0,tau);ctx.fill();
-   label({x:x*width,y:y*height+6},'≈','#612f36',23);
+  for(const pool of hazards()){
+   ctx.save();ctx.translate(pool.x*width,pool.y*height);ctx.scale(1,.66);ctx.globalAlpha=pool.alpha;
+   const glow=ctx.createRadialGradient(-5,-4,2,0,0,36);
+   glow.addColorStop(0,'#fff5b0');glow.addColorStop(.33,color);glow.addColorStop(.74,level===1?'#b32a0d':'#746238');glow.addColorStop(1,'#30252a');
+   ctx.fillStyle=glow;ctx.beginPath();
+   for(let n=0;n<=48;n++){const a=n*tau/48,r=32+3*Math.sin(5*a+pool.i)+2*Math.cos(3*a);ctx.lineTo(r*Math.cos(a),r*Math.sin(a));}
+   ctx.closePath();ctx.fill();
+   for(let k=0;k<5;k++){const a=k*2.4+pool.i,x=15*Math.cos(a),y=17*Math.sin(a);
+    ctx.strokeStyle='#ffefaf';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(x,y,1+(elapsed+k)%3,Math.PI,1.9*Math.PI);ctx.stroke();
+    if(level===1){ctx.fillStyle='#542a25';ctx.beginPath();ctx.moveTo(x-7,y+3);ctx.lineTo(x-2,y-2);ctx.lineTo(x+6,y-3);ctx.lineTo(x+3,y+1);ctx.closePath();ctx.fill();}
+   }ctx.restore();
   }
   for(const flame of trail){
    ctx.globalAlpha=Math.min(.85,flame.life);
@@ -389,7 +409,7 @@ export function openDream(bed,onLevelWon=()=>{}) {
   for(const ball of satellites())label(ball,'⚽','#fff',23*ballScale());
   for(const e of effects){ctx.strokeStyle=e.wave?'#a7f4ff':'#ffcb5c';ctx.beginPath();ctx.arc(e.x,e.y,e.radius*(1-e.life/(e.wave?.45:.21)),0,tau);ctx.stroke();}
   for(const s of sticks.values()){ctx.strokeStyle='#ffffff88';ctx.beginPath();ctx.arc(s.ox,s.oy,33,0,tau);ctx.stroke();}
-  hud.textContent='♥ '+Math.max(0,Math.ceil(player.hp))+' · ★ '+stars+'/'+cost+' · '+name+' · Level '+level+'/5 · '+(bossSpawned?'Boss':Math.max(0,Math.ceil(60-elapsed))+' s');
+  hud.textContent='♥ '+Math.max(0,Math.ceil(player.hp))+' · ★ '+stars+'/'+cost+' · '+name+' · Level '+level+'/5 · '+(horde?'Horde · '+Math.floor(elapsed)+' s':bossSpawned?'Boss':Math.max(0,Math.ceil(60-elapsed))+' s');
  }
  function frame(now){
   if(state==='closed')return;
