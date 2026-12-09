@@ -303,3 +303,15 @@ body.home-expanded #stage{max-width:none}
 #home-root[data-scene="room"] .home-fixed-preview #home-room {width:min(100%,80dvh);max-height:none}
 #home-root[data-scene="room"] .home-actions {display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:5px}
 @media(min-aspect-ratio:4/3){#home-root[data-scene="room"].pinned-home{display:grid;grid-template-columns:minmax(0,2fr) minmax(210px,1fr)}#home-root[data-scene="room"] .home-fixed-preview #home-room{width:min(100%,115dvh)}}
+body:has(#home-root[data-scene="room"]) {overflow:hidden}
+#overlay.home-mode:has(#home-root[data-scene="room"]) {position:fixed;inset:0;max-height:none;max-width:none;margin:0;padding:0;border:0;border-radius:0;height:100dvh;width:100vw}
+#overlay #home-root.pinned-home[data-scene="room"] {display:grid;grid-template: minmax(0,1fr) auto / 1fr;height:100%;width:100%;max-width:none;padding:0;gap:0;overflow:hidden}
+#home-root[data-scene="room"] .home-fixed-preview {display:grid;grid-template-rows:auto minmax(0,1fr);gap:0;padding:0;min-height:0;border-radius:0;align-items:stretch}
+#home-root[data-scene="room"] .home-heading {padding:max(4px,env(safe-area-inset-top)) 12px 4px;min-height:0}
+#home-root[data-scene="room"] .home-heading .eyebrow,#home-root[data-scene="room"] .home-wallet small,#home-root[data-scene="room"]>.home-scroll-options {display:none}
+#overlay #home-root[data-scene="room"] .home-fixed-preview #home-room {width:100%;height:100%;max-height:none;aspect-ratio:auto;border-radius:0;border:0;margin:0}
+#home-root[data-scene="room"] .room-pet canvas {object-fit:contain}
+.room-toolbar {display:flex;gap:8px;justify-content:center;padding:5px 8px max(5px,env(safe-area-inset-bottom));background:#f7eddb}
+.room-toolbar button {min-height:40px;padding:4px 18px}
+.room-action-menu {border:0;border-radius:16px;padding:16px;width:min(90vw,440px);max-height:85dvh}
+.room-action-menu::backdrop {background:#081620aa}

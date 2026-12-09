@@ -209,7 +209,7 @@
  },
  {
   "path": "assets/sprites/messi/run_right_side.webp",
-  "sha": "88055721a027ab9f269f9eadcde1f824e3fd499f"
+  "sha": "b932dbe0a5ac282c04199a57c559c1fe09e72480"
  },
  {
   "path": "assets/sprites/messi/shoot_side-mask.webp",
@@ -217,7 +217,7 @@
  },
  {
   "path": "assets/sprites/messi/shoot_side.webp",
-  "sha": "6175ed40a1bddea705e749afd21b0d02d026b57d"
+  "sha": "3234f352b9399d165b83b1789150e411b885198f"
  },
  {
   "path": "assets/sprites/ronaldo/celebrate_front-mask-original.webp",
@@ -357,7 +357,7 @@
  },
  {
   "path": "enhancements.css",
-  "sha": "7b1a1f7b8337f8f7a0b604f3323e2adb5280d8a9"
+  "sha": "a38af2a029b1fc488d682d7a3981b2b8828fa2fc"
  },
  {
   "path": "home-images-ac3bf84c8921.js",
@@ -381,7 +381,7 @@
  },
  {
   "path": "js/memory.js",
-  "sha": "7ed92d7f11866b4954d4435ea9c98a1faa20465a"
+  "sha": "a2aaafd9165e2d0fbc4867458a7af6b05779a205"
  },
  {
   "path": "js/models.js",

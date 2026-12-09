@@ -39,6 +39,21 @@ function mountSleepAction() {
     openDream(sleep,()=>sleep.dispatchEvent(new Event('dream-level-won',{bubbles:true})));
   };
   walk.after(sleep);
+  const root=room.closest('#home-root');
+  const options=root.querySelector('.home-scroll-options');
+  const actions=document.createElement('dialog');
+  actions.className='room-action-menu';
+  actions.innerHTML='<h2>Aktionen</h2><button type="button" class="room-dismiss">Zurück ins Zimmer</button>';
+  const bar=document.createElement('nav');
+  bar.className='room-toolbar';
+  const toggle=document.createElement('button');
+  toggle.textContent='Aktionen';toggle.onclick=()=>actions.showModal();
+  bar.append(toggle,options.querySelector('[data-ha="exit"]'));
+  actions.querySelector('.room-dismiss').onclick=()=>actions.close();
+  actions.prepend(walk.parentElement,options.querySelector('.home-pet-tabs'));
+  actions.addEventListener('click',e=>{if(e.target.closest('button')&&actions.open)actions.close();},true);
+  root.append(bar,actions);
+  root.querySelector('.home-heading h2').textContent='Ronaldos Zuhause';
 }
 if (typeof document !== 'undefined') {
   new MutationObserver(mountSleepAction).observe(document.querySelector('#overlay'), {childList:true, subtree:true});
