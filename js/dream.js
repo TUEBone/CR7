@@ -33,7 +33,7 @@ export function openDream(bed,onLevelWon=()=>{}) {
  let spawn=0,shot=0,kick=0,invincible=0,shield=0,regen=0,kills=0,stars=0,cost=5;
  let aim=Math.PI/2,manual=false,walk=0,heading=aim,locked=false,gamepadPause=false,menuPad=false;
  const player={x:0,y:0,hp:120,max:120}, skills=Array(dreamSkills.length).fill(0);
- let horde=false;
+ let hordeWave=0,horde=false;
  let nextWave=4;
  let enemies=[],balls=[],drops=[],effects=[],trail=[];
  function resize(){
@@ -147,18 +147,18 @@ export function openDream(bed,onLevelWon=()=>{}) {
  function bossBall(p,paint){if(paint)label(p,'⚽','#fff',56);return distance(player,p)<38;}
  function special(e,paint){
   const a=e.attack,t=a.time;
-  if(level===1){
+  if(e.bossLevel===1){
    const y=a.targetY*height;
    if(paint){ctx.fillStyle=t<2?'#ffcd394f':'#fd5537aa';ctx.fillRect(0,y-88,width,176);}
    return t>=2 && Math.abs(player.y-y)<88;
   }
-  if(level===2 || (level===5 && t>=3)){
-   const prep=level===2?0:3,progress=t-prep-1;
+  if(e.bossLevel===2 || (e.bossLevel===5 && t>=3)){
+   const prep=e.bossLevel===2?0:3,progress=t-prep-1;
    if(progress<0 && paint){ctx.strokeStyle='#ffce55';ctx.setLineDash([12,8]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(a.x+Math.cos(a.angle)*a.range,a.y+Math.sin(a.angle)*a.range);ctx.stroke();ctx.setLineDash([]);}
    if(progress>=0&&!paint)dash(e,a,progress);
    return progress>=0 && progress<.8 && distance(e,player)<36;
   }
-  if(level===3){
+  if(e.bossLevel===3){
    let touched=false;
    for(let i=0;i<3;i++){
     const progress=(t-.85-i*.65)/1.45;
@@ -169,7 +169,7 @@ export function openDream(bed,onLevelWon=()=>{}) {
    }
    return touched;
   }
-  if(level===4){
+  if(e.bossLevel===4){
    let touched=false;
    for(let index=0;index<3;index++){
    const age=t-index*2;if(age<0||age>6)continue;
@@ -193,22 +193,25 @@ export function openDream(bed,onLevelWon=()=>{}) {
   if(!e.attack && elapsed>=e.nextAttack)e.attack=beginSpecial(e);
   if(!e.attack)return false;
   const a=e.attack,prev=a.time;a.time+=dt;
-  if(level===5 && prev<3 && a.time>=3){
+  if(e.bossLevel===5 && prev<3 && a.time>=3){
    a.angle=Math.atan2(player.y-e.y,player.x-e.x);a.range=distance(player,e)+120;
   }
   const touched=special(e,false);
-  if(a.time>[2.35,3.2,3.8,10.1,6.2][level-1]){e.attack=null;e.nextAttack=elapsed+3;}
+  if(a.time>[2.35,3.2,3.8,10.1,6.2][e.bossLevel-1]){e.attack=null;e.nextAttack=elapsed+3;}
   return touched;
  }
- function spawnEnemy(boss=false){
+ function spawnEnemy(boss=false,bossLevel=level){
   const highest=level-1,oldest=highest-2;
-  let type=boss?Math.min(highest,2):Math.max(0,highest-Math.floor(Math.random()*2));
+  let type=boss?Math.min(bossLevel-1,2):Math.max(0,highest-Math.floor(Math.random()*2));
   if(!boss && oldest>=0 && Math.random()<.16 && enemies.filter(e=>e.type===oldest).length<5)type=oldest;
   const edge=Math.floor(Math.random()*4);
   const x=edge<2?(edge===0?18:width-18):Math.random()*(width-36)+18;
   const y=edge>=2?(edge===2?18:height-18):Math.random()*(height-36)+18;
-  const hp=boss?(10+5*type)*15:[10,15,20,30,40][type];
-  enemies.push({x,y,type,boss,nextAttack:elapsed+1,hp,max:hp,slow:0,stun:0,orbitReady:[],angle:0});
+  const tier=horde&&!boss?hordeWave:0;
+  if(tier)type=4;
+  const multiplier=1.5**tier;
+  const hp=boss?(10+5*type)*15:[10,15,20,30,40][type]*multiplier;
+  enemies.push({x,y,type,boss,bossLevel,tier,damage:(5+2.5*type)*multiplier,nextAttack:elapsed+1,hp,max:hp,slow:0,stun:0,orbitReady:[],angle:0});
  }
  function hit(e,damage){if(e.hp<=0)return;e.hp-=damage;
   if(e.hp<=0){kills++;drops.push({x:e.x,y:e.y});
@@ -219,6 +222,9 @@ export function openDream(bed,onLevelWon=()=>{}) {
   elapsed+=dt;spawn-=dt;shot-=dt;kick-=dt;invincible-=dt;shield-=dt;regen+=dt;
   if(regen>=3){regen-=3;player.hp=Math.min(player.max,player.hp+skills[8]);}
   const limit=[20,20,25,30,30][level-1];
+  if(horde && elapsed>=(hordeWave+1)*30){
+   hordeWave++;spawnEnemy(true,1+(hordeWave-1)%5);spawn=0;
+  }
   if(!horde && !bossSpawned && elapsed>=60){
    if(enemies.length>=limit){
     const farthest=enemies.reduce((a,b)=>distance(a,player)>distance(b,player)?a:b);
@@ -306,7 +312,7 @@ export function openDream(bed,onLevelWon=()=>{}) {
    if(e.hp>0&&invincible<=0&&(attacking||distance(e,player)<(e.boss?34:22))){
     invincible=1;
     if(skills[9]&&shield<=0){shield=20/skills[9];continue;}
-    player.hp-=(attacking?25:5+2.5*e.type)*(1-.2*skills[11]);
+    player.hp-=(attacking?25:e.damage)*(1-.2*skills[11]);
     if(skills[14])for(const other of enemies)if(distance(player,other)<85){const a=Math.atan2(other.y-player.y,other.x-player.x);other.x=bound(other.x+Math.cos(a)*45*skills[14],15,width-15);other.y=bound(other.y+Math.sin(a)*45*skills[14],15,height-15);}
     if(player.hp<=0){finish(false);return;}
    }
@@ -319,7 +325,7 @@ export function openDream(bed,onLevelWon=()=>{}) {
    else if(dist<42+35*skills[13]){const step=Math.min(dist,240*dt);d.x+=(player.x-d.x)/dist*step;d.y+=(player.y-d.y)/dist*step;}
   }
   drops=drops.filter(d=>!d.collected);
-  if(completed){
+  if(completed&&!horde){
    onLevelWon();
    if(level===5){
     state='between';menu('Level 5 geschafft! +10 Wohnmünzen',[
@@ -401,8 +407,8 @@ export function openDream(bed,onLevelWon=()=>{}) {
   for(const e of enemies){if(e.type>=3){
     ctx.save();ctx.filter=e.type===3?'hue-rotate(135deg) saturate(1.7)':'hue-rotate(290deg) saturate(2)';
     sprite(e,5,e.angle,e.type===3?62:69);ctx.restore();
-    label({x:e.x,y:e.y-44},e.type===3?'◆':'♛',e.type===3?'#5affce':'#ff85bf',16);
-   }else sprite(e,e.type+3,e.angle,e.boss?88:55);if(e.boss){label({x:e.x,y:e.y-70},badges[level-1]+' '+bossNames[level-1],'#ffdf85',17);ctx.fillStyle='#ffd260';ctx.fillRect(e.x-25,e.y-64,50*e.hp/e.max,4);}}
+    label({x:e.x,y:e.y-44},e.tier?'♛ '+(5+e.tier):e.type===3?'◆':'♛',e.type===3?'#5affce':'#ff85bf',16);
+   }else sprite(e,e.type+3,e.angle,e.boss?88:55);if(e.boss){label({x:e.x,y:e.y-70},badges[e.bossLevel-1]+' '+bossNames[e.bossLevel-1],'#ffdf85',17);ctx.fillStyle='#ffd260';ctx.fillRect(e.x-25,e.y-64,50*e.hp/e.max,4);}}
   ctx.globalAlpha=invincible>0?.65:1;sprite(player,kick>0?2:walk?1:0,kick>0?aim:walk?heading:aim,60+Math.sin(walk)*1.5);ctx.globalAlpha=1;
   if(skills[9]&&shield<=0){ctx.strokeStyle='#82dcff';ctx.beginPath();ctx.arc(player.x,player.y-8,29,0,tau);ctx.stroke();}
   for(const b of balls)label(b,'⚽','#fff',18*ballScale());

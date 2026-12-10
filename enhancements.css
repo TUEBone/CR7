@@ -320,15 +320,15 @@ body:has(#home-root[data-scene="room"]) {overflow:hidden}
 #home-root[data-scene="room"] #home-room {
   container-type:size;
   isolation:isolate;
-  background:linear-gradient(to bottom,#72bfb0 0 49%,transparent 49%),url("./assets/home/parquet.jpg") center/auto 80px repeat;
+  background:url("./assets/home/parquet.jpg") center/auto 80px repeat;
 }
 #home-room .room-interior {
   position:absolute;
   width:min(100cqw,133.333cqh);
   aspect-ratio:4/3;
   left:50%;
-  top:50%;
-  transform:translate(-50%,-46%);
+  top:0;
+  transform:translateX(-50%);
   background-position:center;
   background-size:100% 100%;
 }
