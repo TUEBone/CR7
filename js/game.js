@@ -1036,7 +1036,7 @@ class SpriteBank {
             const img = new Image();
             const [file, maskFile] = EXTERNAL_SPRITES[key] ?? [];
             img.src = file ? spriteAssetURL(file) : spriteAssetURL('../assets/sprites/'+key+'-original.webp');
-            const maskSource = maskFile ? spriteAssetURL(maskFile) : spriteAssetURL('../assets/sprites/'+key+'-mask-original.webp');
+            const maskSource = file ? (maskFile && spriteAssetURL(maskFile)) : spriteAssetURL('../assets/sprites/'+key+'-mask-original.webp');
             if (maskSource) {
               const mask = new Image();
               mask.src = maskSource;
@@ -1215,7 +1215,7 @@ class Renderer {
     const x = 105 + (result ? clamp(flight / .2, 0, 1) * 25 : 0);
     const pose = won && shooter === 'ronaldo' ? 'celebrate_front'
       : result && flight < .2 ? 'run_right_side' : 'shoot_side';
-    this.player(shooter, pose, x, 615, .7, won ? time : result ? Math.max(0, flight - .2) : 0, won || result ? null : 0);
+    this.player(shooter, pose, x, 615, .7, won ? time : result ? (flight < .2 ? flight : flight - .2) : 0, won || result ? null : 0);
   }
   penalty(m,time,endWon=false) {
     this.background('penalty',time);this.goal(PENALTY_GOAL);
@@ -1519,9 +1519,11 @@ async function start(selected, duel = false) {
   const current = ++ticket;
   const wall = selected === 'free' && targetWallSelected;
   const twoPlayers = selected === 'free' && duel;
-  const assets = twoPlayers ? [
-    ...ASSETS[selected], ...DUEL_SHOOTER_ASSETS, ...(wall ? ['messi/run_back'] : DUEL_KEEPER_ASSETS)
-  ] : ASSETS[selected];
+  const assets = wall ? ASSETS.free.filter(key => key.startsWith('ronaldo/')) : [...ASSETS[selected]];
+  if (twoPlayers) {
+    assets.push(...DUEL_SHOOTER_ASSETS);
+    if (!wall) assets.push(...DUEL_KEEPER_ASSETS);
+  }
   view = 'loading'; model = null; mode = selected; paused = false; ended = false; finish = null; clearInput();
   $('hud').hidden = true; $('pause').hidden = true; controls(false);
   overlay('<div class="card"><div class="eyebrow">GLEICH GEHT’S LOS</div><h2>Ab ins Stadion</h2><p id="load-progress">Figuren werden geladen …</p><button data-home>Zurück zum Menü</button></div>');
