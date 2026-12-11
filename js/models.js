@@ -15,15 +15,15 @@ export class Dribble {
     this.y = Math.min(320, 255 + this.elapsed * 12);
     this.x += clamp(LANES[this.lane] - this.x, -780 * dt, 780 * dt);
     this.timer -= dt;
-    if (this.timer <= 0 && this.spawned < 18) {
+    if (this.timer <= 0 && this.spawned < 10) {
       // The next opening is at most two lanes away. At least 1.65 seconds
       // separates rows, so all gaps remain reachable with the repeat controls.
       const choices = [0, 1, 2, 3, 4].filter(n => Math.abs(n - this.lastFree) <= 2);
       const free = choices[Math.floor(this.random() * choices.length)];
-      this.waves.push({y: 820, free, checked: false, boss: this.spawned >= 15,
+      this.waves.push({y: 820, free, checked: false, boss: this.spawned >= 7,
         speed: 155 + this.spawned * 3});
       this.lastFree = free; this.spawned++;
-      this.timer += this.spawned >= 15 ? 1.65 : 1.9;
+      this.timer += this.spawned >= 7 ? 1.65 : 1.9;
     }
     for (const w of this.waves) {
       w.y -= w.speed * dt;
@@ -34,7 +34,7 @@ export class Dribble {
       }
     }
     this.waves = this.waves.filter(w => w.y > 65);
-    this.done = this.passed === 18;
+    this.done = this.passed === 10;
   }
 }
 
@@ -125,7 +125,7 @@ export class Penalty {
       this.phase = 'flight'; this.flight = 0; this.phaseTime = 0; this.shots++;
       return true;
     }
-    if (this.phase === 'result' && this.shots < 10) { this.prepare(); return true; }
+    if (this.phase === 'result' && this.shots < 7) { this.prepare(); return true; }
     return false;
   }
   update(dt) {
@@ -160,7 +160,7 @@ export class FinalTargets {
   hit(index) {
     if (this.failed || this.done || this.remaining <= 0 || index !== this.index) return false;
     this.index++;
-    if (this.index === 6) this.done = true;
+    if (this.index === 7) this.done = true;
     else this.next();
     return true;
   }

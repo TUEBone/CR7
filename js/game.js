@@ -30,16 +30,16 @@ class Dribble {
     this.y = Math.min(320, 255 + this.elapsed * 12);
     this.x += clamp(LANES[this.lane] - this.x, -780 * dt, 780 * dt);
     this.timer -= dt;
-    if (this.timer <= 0 && this.spawned < 18) {
+    if (this.timer <= 0 && this.spawned < 10) {
       // The next opening is at most two lanes away. At least 1.65 seconds
       // separates rows, so all gaps remain reachable with the repeat controls.
       const choices = [0, 1, 2, 3, 4].filter(n => Math.abs(n - this.lastFree) <= 2);
       const free = choices[Math.floor(this.random() * choices.length)];
-      this.waves.push({y: 820, free, checked: false, boss: this.spawned >= 15,
+      this.waves.push({y: 820, free, checked: false, boss: this.spawned >= 7,
         speed: (155 + this.spawned * 3) * 1.25 * .5,decided:false,
         actors:LANES.flatMap((x,lane)=>lane===free?[]:[{x,lane}])});
       this.lastFree = free; this.spawned++;
-      this.timer += this.spawned >= 15 ? 1.65 : 1.9;
+      this.timer += this.spawned >= 7 ? 1.65 : 1.9;
     }
     for (const w of this.waves) {
       w.y -= w.speed * dt;
@@ -61,7 +61,7 @@ class Dribble {
       }
     }
     this.waves = this.waves.filter(w => w.y > 65);
-    this.done = this.passed === 18;
+    this.done = this.passed === 10;
   }
 }
 
@@ -159,7 +159,7 @@ class Penalty {
     this.players = duel ? [{goals: 0, score: 0}, {goals: 0, score: 0}] : null;
     this.prepare();
   }
-  get shotLimit() { return 10; }
+  get shotLimit() { return this.players ? 10 : 7; }
   get nextShooter() { return this.players && this.shots % 2 ? 'messi' : 'ronaldo'; }
   get shooter() {
     return this.players && (this.shots - Number(this.result !== null)) % 2 ? 'messi' : 'ronaldo';
@@ -229,7 +229,7 @@ class FinalTargets {
   hit(index) {
     if (this.failed || this.done || this.remaining <= 0 || index !== this.index) return false;
     this.index++;
-    if (this.index === 6) this.done = true;
+    if (this.index === 7) this.done = true;
     else this.next();
     return true;
   }
@@ -1200,7 +1200,7 @@ class Renderer {
     actors.push({char:'ronaldo',pose:'run_front',x:m.x,y:m.y,scale:.43});
     actors.sort((a,b)=>a.y-b.y).forEach(a=>this.player(a.char,a.pose,a.x,a.y,a.scale,time*(a.char==='ronaldo'?1:.5)));
     this.ball(m.x+19,m.y+10,11,-time);c.restore();
-    if(m.passed>=15)this.text('MESSI · DIE LETZTEN DREI REIHEN',240,100,13,'#153c45');
+    if(m.passed>=7)this.text('MESSI · DIE LETZTEN DREI REIHEN',240,100,13,'#153c45');
   }
   headers(m,time) {
     this.background('headers',time);
@@ -1458,9 +1458,9 @@ const soundtrack = new Soundtrack();
 const names = {dribble: 'Dribbel-Challenge', headers: 'Kopfball-Challenge', free: 'Elfmeterschießen'};
 const shortNames = {dribble: 'Dribbeln', headers: 'Kopfball', free: 'Elfmeter'};
 const instructions = {
-  dribble: 'Ronaldo läuft dir entgegen, die Gegner kommen von unten. Fünf Spuren, vier Gegner, eine Lücke! Kurz vor dir kann ein Gegner in die freie Spur wechseln. Tippe links/rechts oder halte die Pfeile gedrückt. Nach 15 Reihen folgen drei Messi-Reihen. Danach hast du drei Torschüsse: je 3–2–1 und sechs Ballsymbole in jeweils 0,8 Sekunden.',
+  dribble: 'Ronaldo läuft dir entgegen, die Gegner kommen von unten. Fünf Spuren, vier Gegner, eine Lücke! Kurz vor dir kann ein Gegner in die freie Spur wechseln. Tippe links/rechts oder halte die Pfeile gedrückt. Nach sieben Reihen folgen drei Messi-Reihen. Danach hast du drei Torschüsse: je 3–2–1 und sieben Ballsymbole in jeweils 0,8 Sekunden.',
   headers: 'Stell dich unter die Bälle: Ronaldo köpft automatisch. Nutze Pfeiltasten, Pfeilflächen oder ziehe Ronaldo nach links/rechts. Alle 15 Sekunden kommt ein normaler Ball hinzu. Alle acht Sekunden fällt ein roter Bonusball: einmal köpfen bringt 200 Punkte, dann verschwindet er. Verpassen kostet kein Leben. Drei Leben, normale Kopfbälle zählen 100 Punkte.',
-  free: 'Stoppe zuerst den waagerechten, dann den senkrechten Balken im Grün. Beide Balken kommen bei jedem Schuss. Nur zwei grüne Treffer ergeben ein Tor! Die grünen Bereiche verändern sich mit jedem Versuch. Tippen oder Leertaste/Enter. Zehn Schüsse pro Runde.'
+  free: 'Stoppe zuerst den waagerechten, dann den senkrechten Balken im Grün. Beide Balken kommen bei jedem Schuss. Nur zwei grüne Treffer ergeben ein Tor! Die grünen Bereiche verändern sich mit jedem Versuch. Tippen oder Leertaste/Enter. Sieben Schüsse pro Runde.'
 };
 const ASSETS = {
   dribble: ['ronaldo/run_front','ronaldo/shoot_side','ronaldo/celebrate_front','defender/run_back','messi/run_back','keeper/idle_front','keeper/dive_left','keeper/dive_right','keeper/jump_front'],
@@ -1595,15 +1595,15 @@ function beginFinish() {
   finish = new FinalShootout(); controls(false); finalReadyUI();
 }
 function finalReadyUI() {
-  overlay(`<div class="card"><div class="eyebrow">TORFINALE · ${finish.goals} TORE</div><h2>Schuss ${finish.attempts+1} von 3</h2>${finish.attempts?`<p>${finish.success?'Tooor! +500 Punkte.':'Der Torwart hat gehalten.'} Nächster Versuch!</p>`:''}<p>Nach 3–2–1 geht’s los: Tippe alle sechs Ballsymbole innerhalb von jeweils <strong>0,8 Sekunden</strong> weg. Jeder erfolgreiche Schuss bringt 500 Punkte.</p><button class="primary" data-final-start>Ich bin bereit →</button><p class="tip">Mit Touch oder Maus direkt auf den Ball tippen. Tastatur: Enter aktiviert den fokussierten Ball.</p></div>`);
+  overlay(`<div class="card"><div class="eyebrow">TORFINALE · ${finish.goals} TORE</div><h2>Schuss ${finish.attempts+1} von 3</h2>${finish.attempts?`<p>${finish.success?'Tooor! +500 Punkte.':'Der Torwart hat gehalten.'} Nächster Versuch!</p>`:''}<p>Nach 3–2–1 geht’s los: Tippe alle sieben Ballsymbole innerhalb von jeweils <strong>0,8 Sekunden</strong> weg. Jeder erfolgreiche Schuss bringt 500 Punkte.</p><button class="primary" data-final-start>Ich bin bereit →</button><p class="tip">Mit Touch oder Maus direkt auf den Ball tippen. Tastatur: Enter aktiviert den fokussierten Ball.</p></div>`);
 }
 function countdownUI() {
   const count=Math.max(1,Math.ceil(finish.countdown));
-  overlay(`<div class="countdown-panel"><div class="eyebrow">MACH DICH BEREIT</div><div id="countdown-number" role="status" aria-live="polite">${count}</div><p>Sechs Bälle · je 0,8 Sekunden</p></div>`);
+  overlay(`<div class="countdown-panel"><div class="eyebrow">MACH DICH BEREIT</div><div id="countdown-number" role="status" aria-live="polite">${count}</div><p>Sieben Bälle · je 0,8 Sekunden</p></div>`);
 }
 function targetUI() {
   const seq = finish.sequence, p = seq.target;
-  overlay(`<button class="target-ball" data-target="${seq.index}" aria-label="Ball ${seq.index+1} von 6 antippen" style="left:${p.x/4.8}%;top:${p.y/7.2}%;--remaining:${seq.remaining/TARGET_SECONDS}"><span aria-hidden="true">⚽</span></button><div class="target-help">${seq.index+1} / 6 · Je Ball 0,8 Sekunden</div>`, 'targets');
+  overlay(`<button class="target-ball" data-target="${seq.index}" aria-label="Ball ${seq.index+1} von 7 antippen" style="left:${p.x/4.8}%;top:${p.y/7.2}%;--remaining:${seq.remaining/TARGET_SECONDS}"><span aria-hidden="true">⚽</span></button><div class="target-help">${seq.index+1} / 7 · Je Ball 0,8 Sekunden</div>`, 'targets');
   $('overlay').querySelector('.target-ball').focus({preventScroll:true});
 }
 function hitTarget(index) {
@@ -1841,7 +1841,7 @@ function advance(stamp) {
     if(mode==='free'&&model.wall&&!model.players&&oldPhase==='flight'&&model.phase==='result'){recordShotStreak(state,'wall',model.result.goal);persist();}
     if(mode==='headers'&&model.score!==oldScore)soundtrack.playEffect('shot');
     if(mode==='dribble'&&model.done)beginFinish();
-    if(model.failed)finishRound(mode==='dribble'?'Abgefangen!':'Stark geköpft!',mode==='dribble'?`${model.passed} von 18 Reihen geschafft. Finde beim nächsten Mal die freie Spur!`:`${model.hits} Kopfbälle in ${Math.floor(model.elapsed)} Sekunden. Schaffst du noch mehr?`);
+    if(model.failed)finishRound(mode==='dribble'?'Abgefangen!':'Stark geköpft!',mode==='dribble'?`${model.passed} von 10 Reihen geschafft. Finde beim nächsten Mal die freie Spur!`:`${model.hits} Kopfbälle in ${Math.floor(model.elapsed)} Sekunden. Schaffst du noch mehr?`);
     if (mode === 'free' && model.complete && model.phaseTime >= 1) {
       if (model.players) {
         ended = true;
@@ -1855,7 +1855,7 @@ function advance(stamp) {
       } else if (model.wall) {
         finishRound('Torwand-Finale!', `${model.goals} Lochtreffer aus fünf Schüssen.`, model.goals >= 3);
       } else {
-        finishRound('Abpfiff!', `${model.goals} Tore aus zehn Elfmetern. Nur zwei grüne Treffer zählen als Tor.`, model.goals >= 5);
+        finishRound('Abpfiff!', `${model.goals} Tore aus sieben Elfmetern. Nur zwei grüne Treffer zählen als Tor.`, model.goals >= 5);
       }
     }
   }
@@ -1870,7 +1870,7 @@ function draw(stamp) {
   else if(mode==='free')r.penalty(model,time,ended&&resultInfo?.won);
   if(model) {
     $('score').textContent=`${model.score} Pkt`;
-    if(mode==='dribble')$('detail').textContent=finish?`SCHUSS ${Math.min(finish.attempts+1,3)}/3 · ${finish.goals} TORE`:`REIHE ${model.passed}/18`;
+    if(mode==='dribble')$('detail').textContent=finish?`SCHUSS ${Math.min(finish.attempts+1,3)}/3 · ${finish.goals} TORE`:`REIHE ${model.passed}/10`;
     if(mode==='headers')$('detail').textContent='♥'.repeat(model.lives)+'♡'.repeat(3-model.lives);
     if(mode==='free') {
       const aiming = model.phase === 'direction' || model.phase === 'height';

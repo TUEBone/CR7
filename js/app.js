@@ -7,9 +7,9 @@ const bank = new SpriteBank(), r = new Renderer($('game'), bank);
 const names = {dribble: 'Dribbel-Challenge', headers: 'Kopfball-Challenge', free: 'Elfmeterschießen'};
 const shortNames = {dribble: 'Dribbeln', headers: 'Kopfball', free: 'Elfmeter'};
 const instructions = {
-  dribble: 'Ronaldo läuft dir entgegen, die Gegner kommen von unten. Fünf Spuren, vier Gegner, eine Lücke! Tippe links/rechts oder halte die Pfeiltasten bzw. Pfeilflächen gedrückt. Nach 15 Reihen fordert Messi dich dreimal heraus. Im Finale: sechs Ballsymbole nacheinander, jeweils in 0,5 Sekunden antippen.',
+  dribble: 'Ronaldo läuft dir entgegen, die Gegner kommen von unten. Fünf Spuren, vier Gegner, eine Lücke! Tippe links/rechts oder halte die Pfeiltasten bzw. Pfeilflächen gedrückt. Nach sieben Reihen fordert Messi dich dreimal heraus. Im Finale: sieben Ballsymbole nacheinander, jeweils in 0,5 Sekunden antippen.',
   headers: 'Stell dich unter die Bälle: Ronaldo köpft automatisch. Nutze die Pfeiltasten, halte die Pfeilflächen gedrückt oder ziehe Ronaldo auf dem Spielfeld nach links und rechts. Nach jeweils 15 Sekunden kommt ein weiterer Ball hinzu. Drei Leben, 100 Punkte pro Kopfball.',
-  free: 'Stoppe zuerst den waagerechten, dann den senkrechten Balken im Grün. Beide Balken kommen bei jedem Schuss. Nur zwei grüne Treffer ergeben ein Tor! Die grünen Bereiche verändern sich mit jedem Versuch. Tippen oder Leertaste/Enter. Zehn Schüsse pro Runde.'
+  free: 'Stoppe zuerst den waagerechten, dann den senkrechten Balken im Grün. Beide Balken kommen bei jedem Schuss. Nur zwei grüne Treffer ergeben ein Tor! Die grünen Bereiche verändern sich mit jedem Versuch. Tippen oder Leertaste/Enter. Sieben Schüsse pro Runde.'
 };
 const ASSETS = {
   dribble: ['ronaldo/run_front','ronaldo/shoot_side','ronaldo/celebrate_front','defender/run_back','messi/run_back','keeper/idle_front'],
@@ -125,11 +125,11 @@ function beginFinish() {
   finish = {phase:'ready', sequence:null, shot:0, success:false}; controls(false); finalReadyUI();
 }
 function finalReadyUI() {
-  overlay('<div class="card"><div class="eyebrow">DER ENTSCHEIDENDE ABSCHLUSS</div><h2>Sechs Bälle. Dein Tor.</h2><p>Tippe jedes Ballsymbol im Tor innerhalb von <strong>0,5 Sekunden</strong> weg. Sechs Treffer in Folge – dann versenkst du den Abschluss!</p><button class="primary" data-final-start>Ich bin bereit →</button><p class="tip">Mit Touch oder Maus direkt auf den Ball tippen. Tastatur: mit Tab den Ball fokussieren, dann Enter.</p></div>');
+  overlay('<div class="card"><div class="eyebrow">DER ENTSCHEIDENDE ABSCHLUSS</div><h2>Sieben Bälle. Dein Tor.</h2><p>Tippe jedes Ballsymbol im Tor innerhalb von <strong>0,5 Sekunden</strong> weg. Sechs Treffer in Folge – dann versenkst du den Abschluss!</p><button class="primary" data-final-start>Ich bin bereit →</button><p class="tip">Mit Touch oder Maus direkt auf den Ball tippen. Tastatur: mit Tab den Ball fokussieren, dann Enter.</p></div>');
 }
 function targetUI() {
   const seq = finish.sequence, p = seq.target;
-  overlay(`<button class="target-ball" data-target="${seq.index}" aria-label="Ball ${seq.index+1} von 6 antippen" style="left:${p.x/4.8}%;top:${p.y/7.2}%;--remaining:${seq.remaining/.5}"><span aria-hidden="true">⚽</span></button><div class="target-help">${seq.index+1} / 6 · Je Ball 0,5 Sekunden</div>`, 'targets');
+  overlay(`<button class="target-ball" data-target="${seq.index}" aria-label="Ball ${seq.index+1} von 7 antippen" style="left:${p.x/4.8}%;top:${p.y/7.2}%;--remaining:${seq.remaining/.5}"><span aria-hidden="true">⚽</span></button><div class="target-help">${seq.index+1} / 7 · Je Ball 0,5 Sekunden</div>`, 'targets');
   $('overlay').querySelector('.target-ball').focus({preventScroll:true});
 }
 function endTargets(success) {
@@ -285,7 +285,7 @@ function advance(stamp) {
       finish.shot+=elapsed;
       if(finish.shot>=1.7) {
         if(finish.success)model.score+=500;
-        finishRound(finish.success?'Siuuu!':'Knapp daneben!',finish.success?'Sechs Bälle erwischt und den Abschluss versenkt! +500 Punkte.':'Ein Ball war zu langsam. Beim nächsten Finale zählt wieder jeder Tipp.',finish.success);
+        finishRound(finish.success?'Siuuu!':'Knapp daneben!',finish.success?'Sieben Bälle erwischt und den Abschluss versenkt! +500 Punkte.':'Ein Ball war zu langsam. Beim nächsten Finale zählt wieder jeder Tipp.',finish.success);
       }
     }
     return;
@@ -301,9 +301,9 @@ function advance(stamp) {
     const oldScore=model.score;model.update(dt);
     if(mode==='headers'&&model.score!==oldScore)tone();
     if(mode==='dribble'&&model.done)beginFinish();
-    if(model.failed)finishRound(mode==='dribble'?'Abgefangen!':'Stark geköpft!',mode==='dribble'?`${model.passed} von 18 Reihen geschafft. Finde beim nächsten Mal die freie Spur!`:`${model.hits} Kopfbälle in ${Math.floor(model.elapsed)} Sekunden. Schaffst du noch mehr?`);
-    if(mode==='free'&&model.phase==='result'&&model.shots===10&&model.phaseTime>=1)
-      finishRound('Abpfiff!',`${model.goals} Tore aus zehn Elfmetern. Nur zwei grüne Treffer zählen als Tor.`,model.goals>=5);
+    if(model.failed)finishRound(mode==='dribble'?'Abgefangen!':'Stark geköpft!',mode==='dribble'?`${model.passed} von 10 Reihen geschafft. Finde beim nächsten Mal die freie Spur!`:`${model.hits} Kopfbälle in ${Math.floor(model.elapsed)} Sekunden. Schaffst du noch mehr?`);
+    if(mode==='free'&&model.phase==='result'&&model.shots===7&&model.phaseTime>=1)
+      finishRound('Abpfiff!',`${model.goals} Tore aus sieben Elfmetern. Nur zwei grüne Treffer zählen als Tor.`,model.goals>=5);
   }
 }
 function draw(stamp) {
@@ -314,12 +314,12 @@ function draw(stamp) {
   else if(mode==='free')r.penalty(model,time,ended&&resultInfo?.won);
   if(model) {
     $('score').textContent=`${model.score} Pkt`;
-    if(mode==='dribble')$('detail').textContent=finish?`TORFINALE ${finish.sequence?.index||0}/6`:`REIHE ${model.passed}/18`;
+    if(mode==='dribble')$('detail').textContent=finish?`TORFINALE ${finish.sequence?.index||0}/7`:`REIHE ${model.passed}/10`;
     if(mode==='headers')$('detail').textContent='♥'.repeat(model.lives)+'♡'.repeat(3-model.lives);
     if(mode==='free') {
-      $('detail').textContent=`SCHUSS ${Math.min(model.shots+(model.phase==='direction'||model.phase==='height'?1:0),10)}/10`;
+      $('detail').textContent=`SCHUSS ${Math.min(model.shots+(model.phase==='direction'||model.phase==='height'?1:0),7)}/7`;
       $('action').textContent=model.phase==='direction'?'1 · Richtung stoppen':model.phase==='height'?'2 · Höhe stoppen':model.phase==='flight'?'Schuss …':'Nächster Elfmeter →';
-      $('action').disabled=model.phase==='flight'||(model.phase==='result'&&model.shots===10);
+      $('action').disabled=model.phase==='flight'||(model.phase==='result'&&model.shots===7);
     }
   }
   requestAnimationFrame(draw);

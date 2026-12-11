@@ -162,7 +162,7 @@ export class Renderer {
     actors.push({char:'ronaldo',pose:'run_front',x:m.x,y:m.y,scale:.43});
     actors.sort((a,b)=>a.y-b.y).forEach(a=>this.player(a.char,a.pose,a.x,a.y,a.scale,time));
     this.ball(m.x+19,m.y+10,11,time);c.restore();
-    if(m.passed>=15)this.text('MESSI · DIE LETZTEN DREI REIHEN',240,100,13,'#ffe193');
+    if(m.passed>=7)this.text('MESSI · DIE LETZTEN DREI REIHEN',240,100,13,'#ffe193');
   }
   headers(m,time) {
     this.background('headers',time);

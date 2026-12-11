@@ -15,9 +15,9 @@ test('only two green stops score; saves, bars and wides never score',()=>{
   }
   assert.deepEqual([0,1,2].map(i=>resolveShot(0,0,x,y,i).outcome),['save','bar','wide']);
 });
-test('each of ten shots requires direction then height; both windows change',()=>{
+test('each of seven shots requires direction then height; both windows change',()=>{
   const m=new Penalty(rng());let old;
-  for(let i=0;i<10;i++) {
+  for(let i=0;i<7;i++) {
     assert.equal(m.phase,'direction');
     assert.equal(m.directionZones.length,i%2?2:1);
     assert.equal(m.heightZones.length,i%2?1:2);
@@ -32,9 +32,9 @@ test('each of ten shots requires direction then height; both windows change',()=
     m.tap();assert.equal(m.phase,'flight');assert.equal(m.shots,i+1);
     m.update(1.8);assert.equal(m.phase,'result');assert.equal(m.goals,i+1);
     m.update(3);assert.equal(m.score,(i+1)*100,'a result is credited once');
-    if(i<9)m.tap();
+    if(i<6)m.tap();
   }
-  assert.equal(m.tap(),false);assert.equal(m.shots,10);
+  assert.equal(m.tap(),false);assert.equal(m.shots,7);
 });
 test('green windows stay on screen, separated and vary in size',()=>{
   const random=rng();const widths=new Set();
@@ -53,7 +53,7 @@ test('five-lane rows have four opponents and a reachable opening; full course co
     m.update(1/120);
     if(m.spawned!==spawned){const row=m.waves.at(-1);assert.ok(Math.abs(row.free-lastFree)<=2);assert.equal(LANES.filter((_,n)=>n!==row.free).length,4);lastFree=row.free;spawned=m.spawned;}
   }
-  assert.equal(m.failed,false);assert.equal(m.done,true);assert.equal(m.passed,18);assert.equal(m.score,1950);
+  assert.equal(m.failed,false);assert.equal(m.done,true);assert.equal(m.passed,10);assert.equal(m.score,1150);
 });
 test('a blocked lane loses, while lane controls clamp to the five tracks',()=>{
   const m=new Dribble(()=>0);m.move(-99);assert.equal(m.lane,0);m.move(99);assert.equal(m.lane,4);
@@ -74,10 +74,10 @@ test('a header collision awards points and rebounds the ball at the sprite head'
   m.update(.02);assert.equal(m.score,100);assert.equal(m.hits,1);assert.ok(m.balls[0].vy<0);
   m.update(.01);assert.equal(m.score,100);
 });
-test('six sequential target taps, 500 ms deadlines, and stale taps',()=>{
+test('seven sequential target taps, 500 ms deadlines, and stale taps',()=>{
   const m=new FinalTargets(rng());
-  for(let i=0;i<6;i++){m.update(.49);assert.equal(m.hit(i),true);if(i<5)assert.equal(m.hit(i),false);}
-  assert.equal(m.done,true);assert.equal(m.index,6);assert.equal(m.hit(6),false);
+  for(let i=0;i<7;i++){m.update(.49);assert.equal(m.hit(i),true);if(i<5)assert.equal(m.hit(i),false);}
+  assert.equal(m.done,true);assert.equal(m.index,7);assert.equal(m.hit(6),false);
   const late=new FinalTargets();late.update(.5);assert.equal(late.hit(0),false);assert.equal(late.failed,true);
 });
 test('five rounds per mode earn one point, imbalance cannot skip requirements, 1500 rounds reach GOAT',()=>{

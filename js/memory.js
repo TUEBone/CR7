@@ -1,3 +1,4 @@
+import {openPitchDream} from "./pitch-dream.js";
 import {openDream,openDreamStats} from "./dream.js";
 
 // The home controller rebuilds the room when furniture or pets change.
@@ -44,7 +45,19 @@ function mountSleepAction() {
   sleep.textContent = '🌙 Schlafen';
   sleep.onclick = event => {
     event.stopPropagation();
-    openDream(sleep,()=>sleep.dispatchEvent(new Event('dream-level-won',{bubbles:true})));
+    const menu=document.createElement('dialog');
+    menu.className='room-action-menu';
+    menu.innerHTML='<h2>Welcher Traum?</h2><button data-game="horde">Schattengegner</button><button data-game="pitch">Flucht durchs Traumstadion</button><button>Zurück</button>';
+    document.body.append(menu);
+    menu.onclose=()=>menu.remove();
+    menu.onclick=e=>{
+      const button=e.target.closest('button');
+      if(!button)return;
+      menu.close();
+      if(button.dataset.game==='pitch')openPitchDream();
+      if(button.dataset.game==='horde')openDream(sleep,()=>sleep.dispatchEvent(new Event('dream-level-won',{bubbles:true})));
+    };
+    menu.showModal();
   };
   const stats=document.createElement('button');
   stats.type='button';

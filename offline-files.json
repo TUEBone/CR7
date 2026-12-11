@@ -361,7 +361,7 @@
  },
  {
   "path": "enhancements.css",
-  "sha": "06b44323dfab66dee7f9c7ff801396954f444dcb"
+  "sha": "49a4f4a3c1febe4421e7e7d1004bdfa3310b8c28"
  },
  {
   "path": "home-images-ac3bf84c8921.js",
@@ -373,7 +373,7 @@
  },
  {
   "path": "js/app.js",
-  "sha": "6fe3f86bda9647eacfa656dfb7959fd17e7b9335"
+  "sha": "87e8318d618f15f80b86b0ca0ddc80a571485fcf"
  },
  {
   "path": "js/dream.js",
@@ -381,19 +381,23 @@
  },
  {
   "path": "js/game.js",
-  "sha": "a9fd38d2cc86ec3f3ec0eeafc81f383eb8c375c5"
+  "sha": "d7a43ed4bef99008c747c393968a5d8bab53ddc8"
  },
  {
   "path": "js/memory.js",
-  "sha": "b563963aa3cf322dd0af0941bb4c31f236a25c09"
+  "sha": "4d09fdc8a9435142065f12fe2c6f57ae86fd38f6"
  },
  {
   "path": "js/models.js",
-  "sha": "3284fee82a51e1968a419c6cd10eb3a21c3cc08a"
+  "sha": "26a8ca9cb903d06d2fbd9def8301089666ca4c94"
+ },
+ {
+  "path": "js/pitch-dream.js",
+  "sha": "5e3fcb3bc220db0a324034da8bdf163509c720a8"
  },
  {
   "path": "js/renderer.js",
-  "sha": "374c61a78396853cdcc29aefb757a7ff9e5819cb"
+  "sha": "0677f47b86f8165b214ee0cd5d421b94d5788849"
  },
  {
   "path": "js/save.js",
