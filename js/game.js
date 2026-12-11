@@ -4,7 +4,7 @@ const INLINE_HOME = globalThis.CR7_HOME_IMAGES;
 const DUEL_SHOOTER_ASSETS = ['messi/run_right_side', 'messi/shoot_side'];
 const DUEL_KEEPER_ASSETS = ['idle_front', 'dive_left', 'dive_right', 'jump_front'].map(pose => 'ronaldo_keeper/' + pose);
 const EXTERNAL_SPRITES = {
-  'messi/run_front': ['../assets/sprites/messi/run_front.png', '../assets/messi-run-front-mask.png'],
+  ...Object.fromEntries(['front','back'].map(dir=>['messi/run_'+dir, ['../assets/sprites/messi/stride_'+dir+'.webp','../assets/sprites/messi/stride_'+dir+'_mask.webp']])),
   ...Object.fromEntries(DUEL_SHOOTER_ASSETS.map(key => [
     key, [`../assets/sprites/${key}.webp`, `../assets/sprites/${key}-mask.webp`]
   ])),
@@ -808,7 +808,7 @@ const SPRITES = {
     "source": "new_generated"
   },
   "messi/run_front": {
-    "frames": 7,
+    "frames": 8,
     "fps": 10,
     "loop": true,
     "width": 384,

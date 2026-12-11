@@ -224,6 +224,22 @@
   "sha": "b896f4ed8728f2cb7c1546e7a237585f9767d3f0"
  },
  {
+  "path": "assets/sprites/messi/stride_back.webp",
+  "sha": "2b9581741d7e772f052cd0c175825ce66b05c78a"
+ },
+ {
+  "path": "assets/sprites/messi/stride_back_mask.webp",
+  "sha": "fee3f4bbedb220dfecbf08aec52eb7a0530935f6"
+ },
+ {
+  "path": "assets/sprites/messi/stride_front.webp",
+  "sha": "b31c8e5751022de13aca99b9e458f2867e593c1f"
+ },
+ {
+  "path": "assets/sprites/messi/stride_front_mask.webp",
+  "sha": "ae3915338fa06ae0428cdc65ddd3d5108d64293f"
+ },
+ {
   "path": "assets/sprites/ronaldo/celebrate_front-mask-original.webp",
   "sha": "eb64fe75ea38ccbef0dd8297505c9c5b37a3a5d9"
  },
@@ -361,7 +377,7 @@
  },
  {
   "path": "enhancements.css",
-  "sha": "97b9bdcbc83f94633b968b03c52f2081b88df2f6"
+  "sha": "2118794ee7808efafb491eac37b9cca56e4108c0"
  },
  {
   "path": "home-images-ac3bf84c8921.js",
@@ -381,7 +397,7 @@
  },
  {
   "path": "js/game.js",
-  "sha": "d7a43ed4bef99008c747c393968a5d8bab53ddc8"
+  "sha": "3f848983688bf8fb865ef1c0fb6c8be87f389848"
  },
  {
   "path": "js/memory.js",
@@ -393,7 +409,7 @@
  },
  {
   "path": "js/pitch-dream.js",
-  "sha": "b158683cc398e6768401161869707c27d2ef89c9"
+  "sha": "ea2c0017cb667ec69ffd22aa7d2e34c91982b5c9"
  },
  {
   "path": "js/renderer.js",
