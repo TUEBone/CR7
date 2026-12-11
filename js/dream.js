@@ -16,6 +16,38 @@ const tau = 2*Math.PI;
 const bound = (x,lo,hi) => Math.max(lo,Math.min(hi,x));
 const distance = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
 
+const dreamStatsKey = 'cr7-dream-statistics';
+const dreamStatsLabels = {
+ runs:'Träume gestartet', kills:'Gegner besiegt insgesamt', stars:'Traumsterne gesammelt',
+ reached:'Hordenmodus erreicht', hordeRuns:'Hordenmodus gestartet',
+ hordeKills:'Gegner im Hordenmodus besiegt', bestKills:'Meiste Horden-Kills pro Lauf',
+ bestTime:'Längste Hordenrunde', totalTime:'Spielzeit im Hordenmodus insgesamt'
+};
+function readDreamStats(){
+ let saved;
+ try { saved=JSON.parse(localStorage.getItem(dreamStatsKey)); } catch {}
+ return Object.fromEntries(Object.keys(dreamStatsLabels).map(key=>[
+  key, Number.isFinite(saved?.[key]) && saved[key]>=0 ? saved[key] : 0
+ ]));
+}
+export function openDreamStats(trigger){
+ const stats=readDreamStats();
+ const dialog=document.createElement('dialog');
+ dialog.className='room-action-menu';
+ dialog.setAttribute('aria-label','Traumstatistik');
+ dialog.innerHTML='<h2>Traumstatistik</h2><dl></dl><form method="dialog"><button>Zurück</button></form>';
+ for(const [key,label] of Object.entries(dreamStatsLabels)){
+  const term=document.createElement('dt'), value=document.createElement('dd');
+  term.textContent=label;
+  const seconds=Math.floor(stats[key]);
+  value.textContent=key.endsWith('Time') ? Math.floor(seconds/60)+' Min. '+seconds%60+' Sek.' : stats[key].toLocaleString('de-DE');
+  dialog.querySelector('dl').append(term,value);
+ }
+ dialog.addEventListener('close',()=>{dialog.remove();trigger.focus();},{once:true});
+ document.body.append(dialog);
+ dialog.showModal();
+}
+
 export function openDream(bed,onLevelWon=()=>{}) {
  const dialog=document.createElement('dialog');
  dialog.id='dream-arena';
@@ -36,6 +68,20 @@ export function openDream(bed,onLevelWon=()=>{}) {
  let hordeWave=0,horde=false;
  let nextWave=4;
  let enemies=[],balls=[],drops=[],effects=[],trail=[];
+ let collectedStars=0,hordeKills=0,reached=0;
+ let recorded={runs:0,kills:0,stars:0,reached:0,hordeRuns:0,hordeKills:0,totalTime:0};
+ function saveStats(){
+  const current={runs:1,kills,stars:collectedStars,reached,hordeRuns:Number(horde),hordeKills,totalTime:horde?elapsed:0};
+  const stats=readDreamStats();
+  for(const key of Object.keys(current))stats[key]+=current[key]-recorded[key];
+  stats.bestKills=Math.max(stats.bestKills,hordeKills);
+  stats.bestTime=Math.max(stats.bestTime,current.totalTime);
+  try {
+   localStorage.setItem(dreamStatsKey,JSON.stringify(stats));
+   recorded=current;
+  } catch {}
+ }
+ listen(window,'pagehide',saveStats);
  function resize(){
   const oldW=width,oldH=height,scale=640/Math.min(canvas.clientWidth||1,canvas.clientHeight||1);
   width=Math.round(canvas.clientWidth*scale);height=Math.round(canvas.clientHeight*scale);
@@ -47,6 +93,7 @@ export function openDream(bed,onLevelWon=()=>{}) {
  resize(); listen(window,'resize',resize);
  function close(){
   if(state==='closed')return;
+  saveStats();
   state='closed';cancelAnimationFrame(raf);controls.abort();dialog.close();dialog.remove();bed.focus();
  }
  function menu(title,buttons){
@@ -70,6 +117,7 @@ export function openDream(bed,onLevelWon=()=>{}) {
    }],['Aufwachen',close]]);
  }
  function finish(win){
+  saveStats();
   state='end';menu(win?'Level 5 geschafft! +10 Wohnmünzen':'Ronaldo wacht auf …',[['Zurück ins Wohnzimmer',close]]);
  }
  function damageInfo(i,rank){
@@ -214,7 +262,7 @@ export function openDream(bed,onLevelWon=()=>{}) {
   enemies.push({x,y,type,boss,bossLevel,tier,damage:(5+2.5*type)*multiplier,nextAttack:elapsed+1,hp,max:hp,slow:0,stun:0,orbitReady:[],angle:0});
  }
  function hit(e,damage){if(e.hp<=0)return;e.hp-=damage;
-  if(e.hp<=0){kills++;drops.push({x:e.x,y:e.y});
+  if(e.hp<=0){kills++;if(horde)hordeKills++;drops.push({x:e.x,y:e.y});
    if(skills[15]&&kills%5===0)for(const other of enemies)if(distance(other,e)<160)other.stun=skills[15];
   }
  }
@@ -321,15 +369,16 @@ export function openDream(bed,onLevelWon=()=>{}) {
   enemies=enemies.filter(e=>e.hp>0);
   for(const d of drops){
    const dist=distance(player,d);
-   if(dist<18){stars++;d.collected=true;}
+   if(dist<18){stars++;collectedStars++;d.collected=true;}
    else if(dist<42+35*skills[13]){const step=Math.min(dist,240*dt);d.x+=(player.x-d.x)/dist*step;d.y+=(player.y-d.y)/dist*step;}
   }
   drops=drops.filter(d=>!d.collected);
   if(completed&&!horde){
    onLevelWon();
    if(level===5){
+    reached=1;saveStats();
     state='between';menu('Level 5 geschafft! +10 Wohnmünzen',[
-     ['Aufwachen',close],['Hordenmodus',()=>{horde=true;elapsed=0;nextWave=4;spawn=0;enemies=[];balls=[];effects=[];trail=[];resume();}]
+     ['Aufwachen',close],['Hordenmodus',()=>{horde=true;elapsed=0;saveStats();nextWave=4;spawn=0;enemies=[];balls=[];effects=[];trail=[];resume();}]
     ]);return;
    }
    state='between';

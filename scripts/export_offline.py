@@ -18,7 +18,7 @@ source = (repo / 'js/game.js').read_text()
 dream = (repo / 'js/dream.js').read_text().replace('export ', '')
 
 memory = (repo / 'js/memory.js').read_text().replace('export ', '')
-memory = memory.replace('import {openDream} from "./dream.js";', dream)
+memory = memory.replace('import {openDream,openDreamStats} from "./dream.js";', dream)
 source = source.replace('import {MemoryTable} from "./memory.js";', memory)
 # Resolve local photos, sprites and home assets without an HTTP server.
 resources = {f'../{path.relative_to(repo).as_posix()}': data_url(path)

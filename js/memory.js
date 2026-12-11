@@ -1,4 +1,4 @@
-import {openDream} from "./dream.js";
+import {openDream,openDreamStats} from "./dream.js";
 
 // The home controller rebuilds the room when furniture or pets change.
 function mountSleepAction() {
@@ -46,7 +46,14 @@ function mountSleepAction() {
     event.stopPropagation();
     openDream(sleep,()=>sleep.dispatchEvent(new Event('dream-level-won',{bubbles:true})));
   };
-  walk.after(sleep);
+  const stats=document.createElement('button');
+  stats.type='button';
+  stats.textContent='📊 Traumstatistik';
+  stats.onclick=event=>{
+    event.stopPropagation();
+    openDreamStats(toggle);
+  };
+  walk.after(sleep,stats);
   const root=room.closest('#home-root');
   const options=root.querySelector('.home-scroll-options');
   const actions=document.createElement('dialog');
