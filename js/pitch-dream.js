@@ -13,76 +13,102 @@ function neighbor(cell,dir){
   if(dir===1 && cell%6===5 || dir===3 && cell%6===0)return -1;
   return cell+deltas[dir];
 }
+const vectors=[[0,-1],[1,0],[0,1],[-1,0]];
+function track(a,b) {
+  const edge=d=>vectors[d].map(v=>50+50*v).join(',');
+  return '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M'+edge(a)+' Q50,50 '+edge(b)+'" fill="none" stroke="#fff4cc" stroke-width="8"/></svg>';
+}
+const goldenGoal='<svg class="gold-net" viewBox="0 0 100 100" aria-label="Goldenes Tor"><defs><pattern id="pitchNet" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 0L9 9M9 0L0 9" stroke="#ffe7a4" stroke-width="1"/></pattern></defs><path d="M18 77V30L72 15L88 26V67L33 86Z" fill="#613713"/><path d="M18 77V30L72 15L88 26V67L33 86Z" fill="url(#pitchNet)" stroke="#d99c36" stroke-width="4"/><path d="M18 78V30L72 15V62" fill="none" stroke="#ffe486" stroke-width="7"/><path d="M16 77V28L72 13" fill="none" stroke="#fff5c3" stroke-width="2"/></svg>';
 export function openPitchDream(){
   const modal=document.createElement('dialog');
   modal.className='pitch-dream';
   document.body.append(modal);
-  let level=1,timer,route,stars,pieces,trail,entry,rotation,runner,chaser,collected,finished;
-  modal.onclose=()=>{clearInterval(timer);modal.remove();};
+  let frame,level=1;
+  modal.onclose=()=>{cancelAnimationFrame(frame);modal.remove();};
   function begin(){
-    clearInterval(timer);
-    route=courses[level-1];
-    stars=new Set(Array.from({length:level},(_,i)=>route[Math.floor((i+1)*(route.length-1)/(level+1))]));
-    pieces=route.map((cell,i)=>{
-      const from=i?deltas.indexOf(route[i-1]-cell):3;
-      const to=i+1<route.length?deltas.indexOf(route[i+1]-cell):1;
-      return (from+2)%4===to?2:1;
+    const route=courses[level-1],start=route[0],goal=route.at(-1);
+    const stars=new Set(Array.from({length:level},(_,i)=>route[Math.floor((i+1)*(route.length-1)/(level+1))]));
+    const board=new Map(),trail=[],visited=new Set(),collected=new Set();
+    const drawPiece=()=>Math.random()<.5?1:2;
+    const queue=Array.from({length:3},drawPiece);
+    let selected=start,rotation=0,running=false,done=false,runner=0,messi=-3,last=0;
+    modal.innerHTML='<h2>Flucht durchs Traumstadion</h2><p class="score"></p><div class="pitch-grid"></div><div class="pitch-queue"></div><p class="hint">Feld wählen, Stück drehen und legen. Nach drei belegten Feldern startet Ronaldo.</p><button class="rotate">↻ Drehen</button> <button class="place">Legen</button> <button class="skip">Verwerfen</button> <button class="advance" hidden></button> <button class="exit">Aufwachen</button>';
+    const get=s=>modal.querySelector(s),grid=get('.pitch-grid'),cells=[];
+    const actors=['ronaldo','messi'].map(name=>{
+      const actor=document.createElement('span');actor.className='pitch-runner '+name;
+      if(name==='ronaldo')actor.innerHTML='<small>⚽</small>';
+      grid.append(actor);return actor;
     });
-    trail=[];entry=3;rotation=0;runner=-1;chaser=-4;collected=new Set();finished=false;
-    modal.innerHTML='<h2>Flucht durchs Traumstadion</h2><p class="score"></p><div class="pitch-grid"></div><p class="hint"></p><button class="rotate">↻ Drehen</button> <button class="advance" hidden></button> <button class="exit">Aufwachen</button>';
-    const grid=modal.querySelector('.pitch-grid');
+    function paint(){
+      cells.forEach((cell,i)=>{
+        const tile=board.get(i);
+        cell.classList.toggle('next',selected===i);
+        cell.innerHTML=(tile?track(...tile):'')+(i===goal?goldenGoal:'')+(stars.has(i)&&!collected.has(i)?'<b>⭐</b>':'')+(i===start&&!tile?'<b>➜</b>':'');
+      });
+      get('.score').textContent='Level '+level+' / 7 · Sterne '+collected.size+' / '+level;
+      get('.pitch-queue').innerHTML=queue.map((shape,i)=>'<span>'+(i?'Danach':'Jetzt')+track(i?0:rotation,((i?0:rotation)+shape)%4)+'</span>').join('');
+    }
+    function consume(){queue.shift();queue.push(drawPiece());rotation=0;paint();}
     for(let i=0;i<36;i++){
       const cell=document.createElement('button');cell.setAttribute('aria-label','Feld '+(i+1));
-      cell.onclick=()=>place(i);grid.append(cell);
+      cell.onclick=()=>{if(!done){selected=i;paint();}};grid.append(cell);cells.push(cell);
     }
-    modal.querySelector('.exit').onclick=()=>modal.close();
-    modal.querySelector('.rotate').onclick=()=>{rotation=(rotation+1)%4;render();};
-    render();
-  }
-  function nextCell(){return trail.length?neighbor(trail.at(-1).cell,trail.at(-1).out):route[0];}
-  function render(){
-    const next=nextCell(),shape=pieces[trail.length];
-    const ports=[[50,0],[100,50],[50,100],[0,50]];
-    [...modal.querySelector('.pitch-grid').children].forEach((el,cell)=>{
-      const tile=trail.find(t=>t.cell===cell);
-      const preview=!tile && cell===next && shape;
-      el.classList.toggle('next',!!preview);
-      const a=tile?.entry??rotation,b=tile?.out??(rotation+shape)%4;
-      el.innerHTML=tile||preview?'<svg viewBox="0 0 100 100"><path d="M'+ports[a]+' Q50,50 '+ports[b]+'" fill="none" stroke="'+(preview?'#91ffd7':'#fffbe6')+'" stroke-width="8"/></svg>':'';
-      const symbol=cell===route.at(-1)?'🥅':stars.has(cell)&&!collected.has(cell)?'⭐':'';
-      if(symbol)el.innerHTML+='<b>'+symbol+'</b>';
-      const who=cell===trail[chaser]?.cell?'messi':cell===(trail[runner]?.cell??route[0])?'ronaldo':'';
-      if(who)el.innerHTML+='<span class="pitch-player '+who+'" style="background-image:url(./assets/sprites/'+who+'/idle_front.png)">'+(who==='ronaldo'?'<small>⚽</small>':'')+'</span>';
-    });
-    modal.querySelector('.score').textContent='Level '+level+' / 7 · Sterne '+collected.size+' / '+level;
-    modal.querySelector('.hint').textContent=trail.length<3?'Lege drei Stücke für deinen Vorsprung. Tippe zum Legen auf das markierte Feld.':'Verbinde die Sterne mit dem Tor am rechten Rand!';
-  }
-  function end(won,message){
-    finished=true;clearInterval(timer);modal.querySelector('.rotate').hidden=true;
-    modal.querySelector('.hint').textContent=message;
-    const button=modal.querySelector('.advance');button.hidden=false;
-    button.textContent=won?(level===7?'Traum beenden':'Nächstes Level'):'Erneut versuchen';
-    button.onclick=()=>{if(won && level===7)return modal.close();if(won)level++;begin();};
-  }
-  function step(){
-    if(document.hidden)return;
-    if(runner+1<trail.length){runner++;if(stars.has(trail[runner].cell))collected.add(trail[runner].cell);}
-    chaser++;render();
-    const tile=trail[runner];
-    if(tile.cell===route.at(-1) && tile.out===1 && collected.size===level){modal.querySelector('.pitch-player.ronaldo')?.classList.add('shot');return end(true,'⚽ Tooor!'+(level===7?' Ronaldo wacht zu Hause auf.':''));}
-    if(chaser>=runner)end(false,'Messi hat Ronaldo eingeholt!');
-  }
-  function place(cell){
-    if(finished||cell!==nextCell()||trail.some(t=>t.cell===cell))return;
-    const shape=pieces[trail.length],other=(rotation+shape)%4;
-    if(rotation!==entry && other!==entry){modal.querySelector('.hint').textContent='Drehe das Stück, bis es an den Weg anschließt.';return;}
-    const out=rotation===entry?other:rotation;
-    trail.push({cell,entry,out});entry=(out+2)%4;rotation=0;render();
-    const next=nextCell();
-    if(cell===route.at(-1)&&out===1){
-      if(![...stars].every(s=>trail.some(t=>t.cell===s)))return end(false,'Auf diesem Weg fehlen noch Sterne.');
-    }else if(next<0||next>=36||trail.some(t=>t.cell===next)||trail.length===pieces.length)return end(false,'Der Weg endet hier.');
-    if(trail.length===3)timer=setInterval(step,Math.max(1450,2700-level*150));
+    get('.rotate').onclick=()=>{rotation=(rotation+1)%4;paint();};
+    get('.skip').onclick=consume;
+    get('.place').onclick=()=>{
+      if(visited.has(selected)){get('.hint').textContent='Ronaldo ist hier schon gelaufen. Wähle ein anderes Feld.';return;}
+      board.set(selected,[rotation,(rotation+queue[0])%4]);consume();
+      if(board.size>=3){running=true;get('.hint').textContent='Sammle die Sterne und verlasse das Tor nach rechts.';}
+    };
+    get('.exit').onclick=()=>modal.close();
+    function finish(won){
+      done=true;
+      for(const s of ['.rotate','.skip','.place'])get(s).hidden=true;
+      get('.hint').textContent=won?'⚽ Tooor!':'Messi hat Ronaldo eingeholt!';
+      const button=get('.advance');button.hidden=false;
+      button.textContent=won?(level===7?'Aufwachen':'Nächstes Level'):'Erneut versuchen';
+      button.onclick=()=>{if(won&&level===7)return modal.close();if(won)level++;begin();};
+    }
+    function extend(){
+      const prev=trail.at(-1),cell=prev?neighbor(prev.cell,prev.out):start;
+      const entry=prev?(prev.out+2)%4:3,tile=board.get(cell);
+      if(!tile?.includes(entry))return false;
+      trail.push({cell,entry,out:tile.find(d=>d!==entry)});visited.add(cell);return true;
+    }
+    function pose(actor,distance){
+      const segment=trail[Math.min(Math.floor(Math.max(distance,0)),trail.length-1)];
+      let x=start%6+Math.min(0,distance),y=Math.floor(start/6)+.5,dir=1;
+      if(distance>=0 && segment){
+        const t=Math.min(1,distance-trail.indexOf(segment)),u=1-t;
+        const a=vectors[segment.entry],b=vectors[segment.out];
+        x=segment.cell%6+.5+(u*u*a[0]+t*t*b[0])/2;
+        y=Math.floor(segment.cell/6)+.5+(u*u*a[1]+t*t*b[1])/2;
+        dir=t<.5?(segment.entry+2)%4:segment.out;
+      }
+      const isMessi=actor===actors[1],name=isMessi?'messi':'ronaldo';
+      const sheet=['run_back.png',isMessi?'run_right_side.webp':'run_right_side.png','run_front.png',isMessi?'run_right_side.webp':'run_left_side.png'][dir];
+      const frames=isMessi?[8,4,7,4][dir]:8;
+      if(actor.dataset.sheet!==sheet){actor.dataset.sheet=sheet;actor.style.backgroundImage='url(./assets/sprites/'+name+'/'+sheet+')';actor.style.backgroundSize=frames*100+'% 100%';}
+      actor.style.backgroundPosition=(Math.floor(Math.abs(distance)*8)%frames)*100/(frames-1)+'% 0';
+      actor.style.left=x*100/6+'%';actor.style.top=y*100/6+'%';
+      actor.style.transform='translate(-50%,-78%) scaleX('+(isMessi&&dir===3?-1:1)+')';
+      actor.hidden=distance<-.4;
+    }
+    function tick(now){
+      const dt=last&&!document.hidden?Math.min(.08,(now-last)/1000):0;last=now;
+      if(running){
+        const speed=.45+level*.035;
+        if(runner<trail.length||extend())runner=Math.min(trail.length,runner+dt*speed);
+        const segment=trail[Math.max(0,Math.ceil(runner)-1)];
+        if(segment && runner%1>=.5 && stars.has(segment.cell)&&!collected.has(segment.cell)){collected.add(segment.cell);paint();}
+        messi+=dt*speed;
+        if(runner===trail.length && segment?.cell===goal && segment.out===1 && collected.size===level)finish(true);
+        else if(messi>=runner)finish(false);
+      }
+      pose(actors[0],runner);pose(actors[1],messi);
+      if(!done)frame=requestAnimationFrame(tick);
+    }
+    paint();tick(performance.now());
   }
   begin();modal.showModal();
 }
