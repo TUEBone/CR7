@@ -1311,6 +1311,10 @@ class HomeController {
   trail.setAttribute('viewBox','0 0 100 100');
   trail.setAttribute('preserveAspectRatio','none');
   trail.innerHTML='<polyline fill="none" stroke="#ff3535" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5"/>';
+  // Update only the active section, even for long paths.
+  const sectionSize=128,template=trail.firstChild;
+  const drawSection=(line,path)=>line.setAttribute('points',path.map(q=>q.x+','+q.y).join(' '));
+  let removed=0;
   room.append(trail);
   const cm=96/2.54;
   let points=[],length=0,paid=false;
@@ -1343,33 +1347,34 @@ class HomeController {
 
   const cancel=()=>{
    if(!dot.hidden)stop(cat);
-   dot.hidden=true;finger=null;until=0;points=[];length=0;paid=false;trail.firstChild.setAttribute('points','');
+   dot.hidden=true;finger=null;until=0;points=[];length=0;paid=false;removed=0;trail.replaceChildren(template);template.setAttribute('points','');
   };
   const point=e=>{
    const r=room.getBoundingClientRect();
    return {x:clamp(100*(e.clientX-r.left)/r.width,7,93),y:clamp(100*(e.clientY-r.top)/r.height,floor(),94)};
   };
   const chase=e=>{
-   if(length>=30*cm-0.001)return;
    const p=point(e),last=points.at(-1);
    if(last){
     const dx=p.x-last.x,dy=p.y-last.y;
     const distance=Math.hypot(dx*room.clientWidth/100,dy*room.clientHeight/100);
     if(distance<1)return;
-    const step=Math.min(distance,30*cm-length);
-    p.x=last.x+dx*step/distance;p.y=last.y+dy*step/distance;
-    length+=step;
+    length+=distance;
    }
    points.push({...p,length});
-   trail.firstChild.setAttribute('points',points.map(q=>q.x+','+q.y).join(' '));
+   const start=Math.floor(Math.max(0,points.length-2)/sectionSize)*sectionSize;
+   if(start&&points.length===start+2)trail.append(template.cloneNode(false));
+   drawSection(trail.lastChild,points.slice(start));
    dot.hidden=false;place(dot,p);
   };
   let next=0;
   const trimTrail=()=>{
    if(!next||finger!==null||until)return;
-   const rest=points.slice(next);
+   const section=Math.floor((next-1)/sectionSize);
+   while(removed<section){trail.firstChild.remove();removed++}
+   const rest=points.slice(next,(section+1)*sectionSize+1);
    if(rest.length)rest.unshift(cat);
-   trail.firstChild.setAttribute('points',rest.map(q=>q.x+','+q.y).join(' '));
+   drawSection(trail.firstChild,rest);
   };
   const follow=dt=>{
    if(dot.hidden||finger!==null)return;
