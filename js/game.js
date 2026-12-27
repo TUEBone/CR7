@@ -446,7 +446,7 @@ function validateHome(raw){
  if(raw===undefined)return freshHome();
  const integer=(x,max=1000000000)=>Number.isSafeInteger(x)&&x>=0&&x<=max;
  if(!raw||raw.version!==1||!integer(raw.coins)||!integer(raw.earned)||raw.coins>100+raw.earned||!Array.isArray(raw.owned)||new Set(raw.owned).size!==raw.owned.length||raw.owned.some(id=>!HOME_ITEMS.some(i=>i.id===id)))throw Error('Ungültiger Zuhause-Spielstand.');
- const h=freshHome();h.estate=validateEstate(raw.estate);h.coins=raw.coins;h.earned=raw.earned;h.owned=[...raw.owned];
+ const h=freshHome();h.fetchCount=integer(raw.fetchCount)&&raw.fetchCount<5?raw.fetchCount:0;h.estate=validateEstate(raw.estate);h.coins=raw.coins;h.earned=raw.earned;h.owned=[...raw.owned];
  for(const item of HOME_ITEMS.filter(i=>i.price===0))if(!h.owned.includes(item.id))throw Error('Grundkleidung fehlt.');
  for(const slot of Object.keys(HOME_SLOTS)){const id=raw.equipped?.[slot];if(!h.owned.includes(id)||!HOME_ITEMS.some(i=>i.id===id&&i.slot===slot))throw Error('Ungültiges Alltags-Outfit.');h.equipped[slot]=id;}
  for(const f of FOODS){if(!integer(raw.food?.[f.id]??0,999))throw Error('Ungültiger Futtervorrat.');h.food[f.id]=raw.food[f.id]??0;}
@@ -1295,11 +1295,142 @@ class HomeController {
   this.root.addEventListener('dream-level-won',()=>{credit(this.state,10);this.save();});
   this.render();this.raf=requestAnimationFrame(t=>this.frame(t));
  }
- destroy(){this.memoryTable?.stop();this.dead=true;cancelAnimationFrame(this.raf);this.cancelPointer();window.removeEventListener('keydown',this.onKey);window.removeEventListener('keyup',this.onKeyUp);window.removeEventListener('blur',this.onBlur);document.removeEventListener('visibilitychange',this.visibility);}
+ destroy(){this.toys?.dispose();this.memoryTable?.stop();this.dead=true;cancelAnimationFrame(this.raf);this.cancelPointer();window.removeEventListener('keydown',this.onKey);window.removeEventListener('keyup',this.onKeyUp);window.removeEventListener('blur',this.onBlur);document.removeEventListener('visibilitychange',this.visibility);}
  save(){this.callbacks.onChange();this.root.querySelectorAll('[data-coins]').forEach(e=>e.textContent=this.state.coins.toLocaleString('de-DE'));}
  shell(content){return `<div class="home-heading"><div><div class="eyebrow">RONALDOS ZUHAUSE</div><h2>${this.scene==='room'?'Willkommen daheim':this.scene==='minigames'?'Minispiele':this.scene==='memory'?'Fußball-Memory':this.scene==='closet'?'Dein Kleiderschrank':this.scene==='food'?'Futterladen':this.scene==='feed'?'Fütterungszeit':this.scene==='care'?'Wellness für dein Tier':this.scene==='garden'?'Ronaldos Garten':this.scene==='beds'?'Beete & Ernte':this.scene==='furniture'?'Deine Einrichtung':this.scene==='cleanup'?'Garten aufräumen':'Gassi-Abenteuer'}</h2></div><div class="home-wallet">🪙 <strong data-coins>${this.state.coins.toLocaleString('de-DE')}</strong><small>Wohnmünzen</small></div></div><p class="tip">Eigene Zuhause-Währung · Fußballpunkte und Karriere bleiben getrennt.</p>${content}<p id="home-message" class="status" role="status">${this.message}</p><div class="home-bottom"><button data-ha="save">Spielstand sichern</button><button data-ha="exit">Fußball-Hauptmenü</button></div>`;}
  petTabs(){return `<div class="home-pet-tabs" role="group" aria-label="Haustier auswählen">${Object.entries(PET_NAMES).map(([id,name])=>`<button data-ha="pet" data-id="${id}" aria-pressed="${id===this.pet}">${id==='dog'?'🐶':'🐱'} ${name}</button>`).join('')}</div>`;}
+ installToys(){
+  const room=this.root.querySelector('#home-room');
+  room.insertAdjacentHTML('beforeend',`
+   <button type="button" aria-label="Minifußball werfen" data-toy="ball">⚽</button>
+   <button type="button" aria-label="Laserpointer" data-toy="laser"><svg width="37" height="32" viewBox="0 0 42 32"><g transform="rotate(-30 21 16)"><rect x="4" y="10" width="32" height="12" rx="4" fill="#263545" stroke="#eef"/><path d="M7 13h25" stroke="#849aae" stroke-width="2"/><circle cx="23" cy="16" r="3" fill="#ff4242"/><rect x="34" y="12" width="5" height="8" rx="2" fill="#f32"/></g></svg></button>
+   <i hidden style="position:absolute;z-index:102;pointer-events:none;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 2px 3px red,0 0 12px 6px #ff2020;transform:translate(-50%,-50%)"></i>
+   <output style="position:absolute;bottom:2%;left:50%;transform:translateX(-50%);pointer-events:none;z-index:104;white-space:nowrap;background:#10273eda;color:white;font:bold 13px system-ui;padding:4px 10px;border-radius:16px"></output>`);
+  const [ball,laser]=room.querySelectorAll('[data-toy]'),dot=laser.nextElementSibling,label=dot.nextElementSibling;
+  const trail=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  trail.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:101';
+  trail.setAttribute('viewBox','0 0 100 100');
+  trail.setAttribute('preserveAspectRatio','none');
+  trail.innerHTML='<polyline fill="none" stroke="#ff3535" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5"/>';
+  room.append(trail);
+  const cm=96/2.54;
+  let points=[],length=0,paid=false;
+  const {dog,cat}=this.pets;
+  let mode='',flight=null,finger=null,until=0,notice=0;
+  const place=(node,p)=>{node.style.left=p.x+'%';node.style.top=p.y+'%'};
+  const go=(pet,p)=>Object.assign(pet,{tx:p.x,ty:p.y,path:[]});
+  const stop=pet=>go(pet,pet);
+  const feet=()=>{
+   const r=room.getBoundingClientRect(),a=room.querySelector('#home-ronaldo').getBoundingClientRect();
+   return {x:100*(a.left+a.width/2-r.left)/r.width,y:Math.max(58,100*(a.top+(a.height+Math.min(a.width,a.height))/2-r.top)/r.height)};
+  };
+  function layout(){
+   if(!flight)place(ball,feet());
+   const p=feet();place(laser,{x:p.x-100* Math.max(49,room.clientWidth*.14)/room.clientWidth,y:p.y+3});
+  }
+  for(const b of [ball,laser])b.style.cssText='position:absolute;z-index:103;transform:translate(-50%,-50%);display:grid;place-items:center;background:transparent;border:none;padding:0;width:44px;height:44px;min-height:0;min-width:0;font:24px/1 system-ui;filter:drop-shadow(0 3px 2px #3218);box-shadow:none;border-radius:50%;touch-action:none';
+  layout();
+  const resize=new ResizeObserver(layout);resize.observe(room);
+  const hint=()=>{
+   label.textContent=mode==='laser'?(paid?'+10 Wohnmünzen!':points.length?'🐱 '+(length/cm).toFixed(1).replace('.',',')+' cm · ab 5 cm +10 🪙':'Spur ziehen · ab 5 cm +10 🪙'):mode==='ball'?'Zum Werfen auf den Boden tippen':notice>this.elapsed?'+10 Wohnmünzen!':'⚽ '+(this.state.fetchCount||0)+'/5 · +10 🪙';
+  };
+  hint();
+  const cancel=()=>{
+   if(!dot.hidden)stop(cat);
+   dot.hidden=true;finger=null;until=0;points=[];length=0;paid=false;trail.firstChild.setAttribute('points','');hint();
+  };
+  const point=e=>{
+   const r=room.getBoundingClientRect();
+   return {x:clamp(100*(e.clientX-r.left)/r.width,7,93),y:clamp(100*(e.clientY-r.top)/r.height,58,94)};
+  };
+  const chase=e=>{
+   if(length>=10*cm)return;
+   const p=point(e),last=points.at(-1);
+   if(last){
+    const dx=p.x-last.x,dy=p.y-last.y;
+    const distance=Math.hypot(dx*room.clientWidth/100,dy*room.clientHeight/100);
+    if(distance<1)return;
+    const step=Math.min(distance,10*cm-length);
+    p.x=last.x+dx*step/distance;p.y=last.y+dy*step/distance;
+    length+=step;
+   }
+   points.push({...p,length});
+   trail.firstChild.setAttribute('points',points.map(q=>q.x+','+q.y).join(' '));
+   dot.hidden=false;place(dot,p);hint();
+  };
+  let next=0;
+  const follow=dt=>{
+   if(dot.hidden||finger!==null)return;
+   let budget=dt*68;
+   while(next<points.length){
+    const p=points[next],d=Math.hypot(cat.x-p.x,cat.y-p.y);
+    go(cat,p);
+    if(d>budget&&d>.15)return budget;
+    if(d>.15)cat.facing=Math.abs(p.y-cat.y)>Math.abs(p.x-cat.x)*.65?(p.y>cat.y?'front':'back'):(p.x<cat.x?'left':'right');
+    budget=Math.max(0,budget-d);cat.x=p.x;cat.y=p.y;next++;
+    if(!paid&&p.length>=5*cm){
+     paid=true;credit(this.state,10);cat.happy=1.5;this.save();hint();
+    }
+   }
+   if(!until)until=this.elapsed+1.3;
+   return 0;
+  };
+  room.addEventListener('pointerdown',e=>{
+   if(mode!=='laser'||finger!==null||e.target.closest('[data-toy]')||e.clientY<room.getBoundingClientRect().top+room.clientHeight*.58)return;
+   if(points.length&&next<points.length)return;
+   cancel();next=0;stop(cat);finger=e.pointerId;room.setPointerCapture(finger);chase(e);e.preventDefault();
+  });
+  room.addEventListener('pointermove',e=>{if(e.pointerId===finger)chase(e)});
+  room.addEventListener('pointerup',e=>{if(e.pointerId===finger){chase(e);finger=null}});
+  room.addEventListener('pointercancel',cancel);
+  room.addEventListener('click',e=>{
+   const toy=e.target.closest('[data-toy]');
+   if(toy){
+    e.stopPropagation();
+    if(flight)return;
+    cancel();mode=mode===toy.dataset.toy?'':toy.dataset.toy;
+    room.style.touchAction=mode==='laser'?'none':'';
+    for(const b of [ball,laser]){b.style.boxShadow=mode===b.dataset.toy?'0 0 0 2px gold,inset 0 0 12px #fff9':'none';b.setAttribute('aria-pressed',String(mode===b.dataset.toy))}
+    hint();return;
+   }
+   if(!mode&&!flight)return;
+   if(e.clientY<room.getBoundingClientRect().top+room.clientHeight*.58)return;
+   e.stopPropagation();
+   if(mode!=='ball')return;
+   const start=feet(),end=point(e);
+   if(Math.hypot(start.x-end.x,start.y-end.y)<6)return;
+   mode='';ball.style.boxShadow='none';ball.setAttribute('aria-pressed','false');
+   flight={start,end,t:0};go(dog,end);hint();
+  });
+  this.toys={
+   cancel,dispose(){resize.disconnect();cancel();if(flight)stop(dog)},
+   running:pet=>pet==='dog'?!!flight:!dot.hidden,
+   tick:dt=>{
+    if(until&&finger===null&&this.elapsed>=until)cancel();
+    if(notice&&this.elapsed>=notice){notice=0;hint()}
+    this.toys.catStep=follow(dt);
+    if(!flight)return;
+    const {start,end}=flight;
+    const t=Math.min(1,flight.t+=dt/.48);
+    if(t<1){place(ball,{x:start.x+(end.x-start.x)*t,y:start.y+(end.y-start.y)*t-16*Math.sin(Math.PI*t)});return}
+    const near=p=>Math.hypot(dog.x-p.x,dog.y-p.y)<.6;
+    if(!flight.back){
+     place(ball,end);
+     if(near(end)){flight.back=true;go(dog,feet())}
+     return;
+    }
+    const home=feet();go(dog,home);
+    place(ball,{x:dog.x+(dog.facing==='left'?-4:dog.facing==='right'?4:0),y:dog.y-6});
+    if(!near(home))return;
+    flight=null;place(ball,home);dog.happy=1.2;
+    this.state.fetchCount=((this.state.fetchCount||0)+1)%5;
+    if(!this.state.fetchCount){credit(this.state,10);notice=this.elapsed+2}
+    this.save();hint();
+   }
+  };
+ }
  render(){
+  this.toys?.dispose();this.toys=null;
   this.cancelPointer();this.message=this.message||'';let content='';
   if(this.scene==='room')content=`<div class="home-room" id="home-room" style="background-image:url('${this.assets['room-base.png'].src}')">${this.roomDecor()}<button class="room-game-table" data-ha="minigames" aria-label="Wohnzimmertisch: Minispiele öffnen"><span>Minispiele</span></button><button class="room-wardrobe" data-ha="closet" aria-label="Kleiderschrank öffnen">Kleiderschrank</button><canvas class="room-ronaldo" id="home-ronaldo" width="384" height="384" aria-label="Ronaldo sitzt auf dem Sofa"></canvas>${['dog','cat'].map(p=>`<button class="room-pet ${p===this.pet?'selected':''}" id="room-${p}" data-ha="pat" data-id="${p}" aria-label="${PET_NAMES[p]} streicheln"><canvas width="256" height="256"></canvas><span class="pet-heart" aria-hidden="true">♥</span></button>`).join('')}</div><p class="tip">Tippe auf den Boden: das ausgewählte Tier läuft hin. Tippe ein Tier an: Es freut sich!</p>${this.petTabs()}<div class="home-actions"><button data-ha="feed">🥣 Füttern</button><button data-ha="care">🫧 Pflegen</button><button data-ha="walk">🐾 Gassi gehen</button><button data-ha="furniture">🛋️ Möbel kaufen</button><button data-ha="home-statistics">📊 Tierstatistiken</button><button data-ha="reset">↺ Einkäufe zurücksetzen</button></div><div class="home-help">Tierpflege und Gassirunden bringen Wohnmünzen für Kleidung und Futter. Startgeschenk: 100 Münzen und sechs Portionen Knusperfutter.</div>`;
   if(this.scene==='closet')content=`<div class="home-closet-preview"><canvas id="outfit-canvas" width="384" height="384"></canvas><p>${itemName(this.state.equipped.top)} · ${itemName(this.state.equipped.bottom)}</p></div><div class="home-drawers">${Object.entries(HOME_SLOTS).map(([id,name])=>`<button data-ha="drawer" data-id="${id}" aria-pressed="${this.slot===id}">${name}</button>`).join('')}</div><div class="home-shop">${HOME_ITEMS.filter(i=>i.slot===this.slot).map(i=>{const owned=this.state.owned.includes(i.id),active=this.state.equipped[i.slot]===i.id;return `<article><strong>${i.name}</strong><small>${owned?'Im Schrank':`${i.price} Wohnmünzen`}</small><button data-ha="item" data-id="${i.id}" ${active||!owned&&this.state.coins<i.price?'disabled':''}>${active?'Angezogen':owned?'Anziehen':'Freischalten'}</button></article>`;}).join('')}</div><button data-ha="room">Zurück ins Zimmer</button>`;
@@ -1318,7 +1449,7 @@ class HomeController {
   if(this.scene==='memory')content='<div id="memory-table"></div><div class="home-actions"><button data-ha="minigames">Zu den Minispielen</button></div>';
   this.root.innerHTML=this.shell(content);
   this.root.style.setProperty("--bathroom",`url("${this.assets['bathroom.png'].src}")`);
-  if(this.scene==='room')this.drawSeated();
+  if(this.scene==='room'){this.drawSeated();this.installToys();}
   if(this.scene==='memory'){
    this.memoryTable ??= new MemoryTable(() => {
     if(this.state.coins<10)return false;
@@ -1379,7 +1510,7 @@ class HomeController {
   if(this.pointer?.kind==='food'){const target=this.root.querySelector('#feeding-pet'),r=target?.getBoundingClientRect(),moved=this.pointer.moved;this.cancelPointer();this.suppressClickUntil=performance.now()+350;if(r&&moved&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)this.giveFood();else if(!moved)this.render();return;}
   this.cancelPointer();
  }
- cancelPointer(){if(this.pointer?.kind==='duck'&&this.walk)this.walk.duck=false;this.pointer=null;this.ghost?.remove();this.ghost=null;this.root.querySelector('#care-tool')?.classList.remove('active');}
+ cancelPointer(){this.toys?.cancel();if(this.pointer?.kind==='duck'&&this.walk)this.walk.duck=false;this.pointer=null;this.ghost?.remove();this.ghost=null;this.root.querySelector('#care-tool')?.classList.remove('active');}
  updateCare(){if(!this.care||this.scene!=='care'||this.care.done)return;const bubbles=this.root.querySelector('.care-bubbles');if(bubbles)bubbles.innerHTML=(this.care.foam||[]).map(f=>`<i style="left:${f.x+this.care.pan.x}%;top:${f.y+this.care.pan.y}%">☁</i>`).join('');const status=this.root.querySelector('#care-progress');if(status)status.textContent=`${Math.round(this.care.visited.size/this.care.zones.length*100)} % gepflegt`;const b=this.root.querySelector('#care-next');if(b)b.disabled=!this.care.ready;}
 
  avatarSheet(){const e=this.state.equipped,key=JSON.stringify(e);if(this.avatarCache.has(key))return this.avatarCache.get(key);const src=this.assets[`casual-${e.top}.png`],canvas=document.createElement('canvas');canvas.width=src.width;canvas.height=src.height;const c=canvas.getContext('2d');c.drawImage(src,0,0);const image=c.getImageData(0,0,canvas.width,canvas.height),a=image.data,meta=HOME_META[e.top];
@@ -2050,7 +2181,7 @@ function planPetPath(scene,from,to){const start=petFloor(scene,from.x,from.y),en
  if(!Number.isFinite(dist[1]))return[start];const path=[];for(let at=1;at!==0;at=prev[at])path.unshift(nodes[at]);return path;
 }
 HomeController.prototype.movePets=function(event,node){const box=node.getBoundingClientRect(),x=(event.clientX-box.left)/box.width*100,y=(event.clientY-box.top)/box.height*100;const interior=node.querySelector('.room-interior');const floorStart=interior?58*interior.getBoundingClientRect().height/box.height:58;if(y<(this.scene==='garden'?32:floorStart))return;const p=this.pets[this.pet],target=petFloor(this.scene,x,y);if(interior)target.y=clamp(y,floorStart,94);p.path=interior?[target]:planPetPath(this.scene,p,target);p.tx=target.x;p.ty=target.y;};
-HomeController.prototype.frameRoom=function(dt){const interior=this.root.querySelector('.room-interior');const minY=interior?58*interior.offsetHeight/interior.parentNode.clientHeight:58;for(const [pet,p]of Object.entries(this.pets)){const floor=petFloor(this.scene,p.x,p.y,minY);p.x=floor.x;p.y=floor.y;let target=p.path?.[0]||petFloor(this.scene,p.tx,p.ty,minY);if(p.path?.length&&Math.hypot(target.x-p.x,target.y-p.y)<.4){p.x=target.x;p.y=target.y;p.path.shift();target=p.path[0]||petFloor(this.scene,p.tx,p.ty,minY);}const dx=target.x-p.x,dy=target.y-p.y,d=Math.hypot(dx,dy),moving=d>.15;if(moving){const travel=Math.min(d,dt*16);p.x+=dx/d*travel;p.y+=dy/d*travel;p.facing=Math.abs(dy)>Math.abs(dx)*.65?(dy>0?'front':'back'):(dx<0?'left':'right');}p.happy=Math.max(0,p.happy-dt);const node=this.root.querySelector('#room-'+pet);if(!node)continue;node.style.left=p.x+'%';node.style.top=p.y+'%';node.style.zIndex=String(Math.floor(p.y));const depth=this.scene==='garden'?.55+.45*clamp((p.y-33.5)/53.5,0,1):1;node.style.width=this.scene==='garden'?`${24*depth}%`:'';node.style.height=this.scene==='garden'?`${29*depth}%`:'';node.classList.toggle('happy',p.happy>0);const cv=node.querySelector('canvas');cv.style.transform=p.facing==='left'?'scaleX(-1)':'';
+HomeController.prototype.frameRoom=function(dt){this.toys?.tick(dt);const interior=this.root.querySelector('.room-interior');const minY=interior?58*interior.offsetHeight/interior.parentNode.clientHeight:58;for(const [pet,p]of Object.entries(this.pets)){const floor=petFloor(this.scene,p.x,p.y,minY);p.x=floor.x;p.y=floor.y;let target=p.path?.[0]||petFloor(this.scene,p.tx,p.ty,minY);if(p.path?.length&&Math.hypot(target.x-p.x,target.y-p.y)<.4){p.x=target.x;p.y=target.y;p.path.shift();target=p.path[0]||petFloor(this.scene,p.tx,p.ty,minY);}const dx=target.x-p.x,dy=target.y-p.y,d=Math.hypot(dx,dy),moving=d>.15;if(moving){const travel=Math.min(d,pet==='cat'&&this.toys?.catStep!=null?this.toys.catStep:dt*(this.toys?.running(pet)?68:16));p.x+=dx/d*travel;p.y+=dy/d*travel;p.facing=Math.abs(dy)>Math.abs(dx)*.65?(dy>0?'front':'back'):(dx<0?'left':'right');}p.happy=Math.max(0,p.happy-dt);const node=this.root.querySelector('#room-'+pet);if(!node)continue;node.style.left=p.x+'%';node.style.top=p.y+'%';node.style.zIndex=String(Math.floor(p.y));const depth=this.scene==='garden'?.55+.45*clamp((p.y-33.5)/53.5,0,1):1;node.style.width=this.scene==='garden'?`${24*depth}%`:'';node.style.height=this.scene==='garden'?`${29*depth}%`:'';node.classList.toggle('happy',p.happy>0);const cv=node.querySelector('canvas');cv.style.transform=p.facing==='left'?'scaleX(-1)':'';
  if(['front','back'].includes(p.facing)&&this.assets.directions){const im=this.assets.directions,c=cv.getContext('2d'),col=(p.facing==='back'?2:0)+(moving?Math.floor(this.elapsed*7)%2:0),row=pet==='cat'?1:0;c.clearRect(0,0,256,256);c.drawImage(im,col*im.width/4,row*im.height/2,im.width/4,im.height/2,0,0,256,256);}else this.drawPet(cv,pet,moving?Math.floor(this.elapsed*8)%4:4);}};
 
 // UI routes and statistics use the same saved state as the existing game.
