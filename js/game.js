@@ -1289,7 +1289,7 @@ class HomeController {
   this.root.addEventListener('pointercancel',this.cancel=()=>this.cancelPointer());
   this.onKey=e=>{if(this.scene!=='walk'||e.target.closest('input,textarea'))return;if([' ','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();if(e.key==='ArrowDown')this.walk.duck=true;else if(!e.repeat)this.walk.jump();}};
   this.onKeyUp=e=>{if(e.key==='ArrowDown'&&this.walk)this.walk.duck=false;};
-  this.onBlur=()=>{this.cancelPointer();if(this.scene==='walk'){this.walkPaused=true;this.updateWalkHUD();}};
+  this.onBlur=()=>{this.toys?.cancel();this.cancelPointer();if(this.scene==='walk'){this.walkPaused=true;this.updateWalkHUD();}};
   window.addEventListener('keydown',this.onKey);window.addEventListener('keyup',this.onKeyUp);window.addEventListener('blur',this.onBlur);
   this.visibility=()=>{if(document.hidden)this.onBlur();};document.addEventListener('visibilitychange',this.visibility);
   this.root.addEventListener('dream-level-won',()=>{credit(this.state,10);this.save();});
@@ -1302,7 +1302,7 @@ class HomeController {
  installToys(){
   const room=this.root.querySelector('#home-room');
   room.insertAdjacentHTML('beforeend',`
-   <button type="button" aria-label="Minifußball werfen" data-toy="ball">⚽</button>
+   <button type="button" aria-label="Minifußball werfen" data-toy="ball"><svg width="14" height="14" viewBox="0 0 24 24" style="pointer-events:none"><circle cx="12" cy="12" r="11" fill="white" stroke="#172233" stroke-width="1.5"/><path fill="#172233" d="M12 7l5 4-2 6H9l-2-6zM9 2h6l-3 3zM2 9l4 1-3 4zM22 9l-4 1 3 4zM5 20l3-2 1 4zM19 20l-3-2-1 4z"/><path stroke="#172233" fill="none" d="M12 4v4M4 10l4 1m8 0 4-1M7 20l3-4m4 0 3 4"/></svg></button>
    <button type="button" aria-label="Laserpointer" data-toy="laser"><svg width="37" height="32" viewBox="0 0 42 32"><g transform="rotate(-30 21 16)"><rect x="4" y="10" width="32" height="12" rx="4" fill="#263545" stroke="#eef"/><path d="M7 13h25" stroke="#849aae" stroke-width="2"/><circle cx="23" cy="16" r="3" fill="#ff4242"/><rect x="34" y="12" width="5" height="8" rx="2" fill="#f32"/></g></svg></button>
    <i hidden style="position:absolute;z-index:102;pointer-events:none;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 2px 3px red,0 0 12px 6px #ff2020;transform:translate(-50%,-50%)"></i>`);
   const [ball,laser]=room.querySelectorAll('[data-toy]'),dot=laser.nextElementSibling;
@@ -1328,7 +1328,7 @@ class HomeController {
    if(!flight)place(ball,feet());
    const p=feet();place(laser,{x:p.x-100* Math.max(49,room.clientWidth*.14)/room.clientWidth,y:p.y+3});
   }
-  for(const b of [ball,laser])b.style.cssText='position:absolute;z-index:103;transform:translate(-50%,-50%);display:grid;place-items:center;background:transparent;border:none;padding:0;width:44px;height:44px;min-height:0;min-width:0;font:12px/1 system-ui;filter:drop-shadow(0 3px 2px #3218);box-shadow:none;border-radius:50%;touch-action:none';
+  for(const b of [ball,laser])b.style.cssText='position:absolute;z-index:103;transform:translate(-50%,-50%);display:grid;place-items:center;background:transparent;border:none;padding:0;width:44px;height:44px;min-height:0;min-width:0;font:12px/1 system-ui;transition:none;box-shadow:none;border-radius:50%;touch-action:none';
   room.style.cursor='pointer';
   layout();
   const resize=new ResizeObserver(layout);resize.observe(room);
@@ -1342,13 +1342,13 @@ class HomeController {
    return {x:clamp(100*(e.clientX-r.left)/r.width,7,93),y:clamp(100*(e.clientY-r.top)/r.height,floor(),94)};
   };
   const chase=e=>{
-   if(length>=10*cm-0.001)return;
+   if(length>=30*cm-0.001)return;
    const p=point(e),last=points.at(-1);
    if(last){
     const dx=p.x-last.x,dy=p.y-last.y;
     const distance=Math.hypot(dx*room.clientWidth/100,dy*room.clientHeight/100);
     if(distance<1)return;
-    const step=Math.min(distance,10*cm-length);
+    const step=Math.min(distance,30*cm-length);
     p.x=last.x+dx*step/distance;p.y=last.y+dy*step/distance;
     length+=step;
    }
@@ -1408,7 +1408,7 @@ class HomeController {
    const start=feet(),end=point(e);
    if(Math.hypot(start.x-end.x,start.y-end.y)<2)return;
    mode='';ball.style.boxShadow='none';ball.setAttribute('aria-pressed','false');
-   flight={start,end,t:0};stop(dog);
+   flight={end};place(ball,end);go(dog,end);
   },true);
   this.toys={
    cancel,dispose(){resize.disconnect();cancel();if(flight)stop(dog)},
@@ -1417,19 +1417,16 @@ class HomeController {
     if(until&&finger===null&&this.elapsed>=until)cancel();
     this.toys.catStep=follow(dt);
     if(!flight)return;
-    const {start,end}=flight;
-    const t=Math.min(1,flight.t+=dt/.48);
-    if(t<1){place(ball,{x:start.x+(end.x-start.x)*t,y:start.y+(end.y-start.y)*t-16*Math.sin(Math.PI*t)});return}
+    const {end}=flight;
     const near=p=>Math.hypot(dog.x-p.x,dog.y-p.y)<.6;
     if(!flight.back){
-     place(ball,end);go(dog,end);
-     if(near(end)){flight.back=true;go(dog,feet())}
+     go(dog,end);
+     if(near(end)){flight.back=true;ball.style.visibility='hidden';go(dog,feet())}
      return;
     }
     const home=feet();go(dog,home);
-    place(ball,{x:dog.x+(dog.facing==='left'?-4:dog.facing==='right'?4:0),y:dog.y-6});
     if(!near(home))return;
-    flight=null;place(ball,home);dog.happy=1.2;
+    flight=null;place(ball,home);ball.style.visibility='visible';dog.happy=1.2;
     this.state.fetchCount=((this.state.fetchCount||0)+1)%5;
     if(!this.state.fetchCount){credit(this.state,10);}
     this.save();
@@ -1520,7 +1517,7 @@ class HomeController {
   if(this.pointer?.kind==='food'){const target=this.root.querySelector('#feeding-pet'),r=target?.getBoundingClientRect(),moved=this.pointer.moved;this.cancelPointer();this.suppressClickUntil=performance.now()+350;if(r&&moved&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)this.giveFood();else if(!moved)this.render();return;}
   this.cancelPointer();
  }
- cancelPointer(){this.toys?.cancel();if(this.pointer?.kind==='duck'&&this.walk)this.walk.duck=false;this.pointer=null;this.ghost?.remove();this.ghost=null;this.root.querySelector('#care-tool')?.classList.remove('active');}
+ cancelPointer(){if(this.pointer?.kind==='duck'&&this.walk)this.walk.duck=false;this.pointer=null;this.ghost?.remove();this.ghost=null;this.root.querySelector('#care-tool')?.classList.remove('active');}
  updateCare(){if(!this.care||this.scene!=='care'||this.care.done)return;const bubbles=this.root.querySelector('.care-bubbles');if(bubbles)bubbles.innerHTML=(this.care.foam||[]).map(f=>`<i style="left:${f.x+this.care.pan.x}%;top:${f.y+this.care.pan.y}%">☁</i>`).join('');const status=this.root.querySelector('#care-progress');if(status)status.textContent=`${Math.round(this.care.visited.size/this.care.zones.length*100)} % gepflegt`;const b=this.root.querySelector('#care-next');if(b)b.disabled=!this.care.ready;}
 
  avatarSheet(){const e=this.state.equipped,key=JSON.stringify(e);if(this.avatarCache.has(key))return this.avatarCache.get(key);const src=this.assets[`casual-${e.top}.png`],canvas=document.createElement('canvas');canvas.width=src.width;canvas.height=src.height;const c=canvas.getContext('2d');c.drawImage(src,0,0);const image=c.getImageData(0,0,canvas.width,canvas.height),a=image.data,meta=HOME_META[e.top];
@@ -2191,7 +2188,7 @@ function planPetPath(scene,from,to){const start=petFloor(scene,from.x,from.y),en
  if(!Number.isFinite(dist[1]))return[start];const path=[];for(let at=1;at!==0;at=prev[at])path.unshift(nodes[at]);return path;
 }
 HomeController.prototype.movePets=function(event,node){const box=node.getBoundingClientRect(),x=(event.clientX-box.left)/box.width*100,y=(event.clientY-box.top)/box.height*100;const interior=node.querySelector('.room-interior');const floorStart=interior?58*interior.getBoundingClientRect().height/box.height:58;if(y<(this.scene==='garden'?32:floorStart))return;const p=this.pets[this.pet],target=petFloor(this.scene,x,y);if(interior)target.y=clamp(y,floorStart,94);p.path=interior?[target]:planPetPath(this.scene,p,target);p.tx=target.x;p.ty=target.y;};
-HomeController.prototype.frameRoom=function(dt){this.toys?.tick(dt);const interior=this.root.querySelector('.room-interior');const minY=interior?58*interior.offsetHeight/interior.parentNode.clientHeight:58;for(const [pet,p]of Object.entries(this.pets)){const floor=petFloor(this.scene,p.x,p.y,minY);p.x=floor.x;p.y=floor.y;let target=p.path?.[0]||petFloor(this.scene,p.tx,p.ty,minY);if(p.path?.length&&Math.hypot(target.x-p.x,target.y-p.y)<.4){p.x=target.x;p.y=target.y;p.path.shift();target=p.path[0]||petFloor(this.scene,p.tx,p.ty,minY);}const dx=target.x-p.x,dy=target.y-p.y,d=Math.hypot(dx,dy),moving=d>.15;if(moving){const travel=Math.min(d,pet==='cat'&&this.toys?.catStep!=null?this.toys.catStep:dt*(this.toys?.running(pet)?68:16));p.x+=dx/d*travel;p.y+=dy/d*travel;p.facing=Math.abs(dy)>Math.abs(dx)*.65?(dy>0?'front':'back'):(dx<0?'left':'right');}p.happy=Math.max(0,p.happy-dt);const node=this.root.querySelector('#room-'+pet);if(!node)continue;node.style.left=p.x+'%';node.style.top=p.y+'%';node.style.zIndex=String(Math.floor(p.y));const depth=this.scene==='garden'?.55+.45*clamp((p.y-33.5)/53.5,0,1):1;node.style.width=this.scene==='garden'?`${24*depth}%`:'';node.style.height=this.scene==='garden'?`${29*depth}%`:'';node.classList.toggle('happy',p.happy>0);const cv=node.querySelector('canvas');cv.style.transform=p.facing==='left'?'scaleX(-1)':'';
+HomeController.prototype.frameRoom=function(dt){this.toys?.tick(dt);const interior=this.root.querySelector('.room-interior');const minY=interior?58*interior.offsetHeight/interior.parentNode.clientHeight:58;for(const [pet,p]of Object.entries(this.pets)){const floor=petFloor(this.scene,p.x,p.y,minY);p.x=floor.x;p.y=floor.y;let target=p.path?.[0]||petFloor(this.scene,p.tx,p.ty,minY);if(p.path?.length&&Math.hypot(target.x-p.x,target.y-p.y)<.4){p.x=target.x;p.y=target.y;p.path.shift();target=p.path[0]||petFloor(this.scene,p.tx,p.ty,minY);}const dx=target.x-p.x,dy=target.y-p.y,d=Math.hypot(dx,dy),moving=d>.15;if(moving){const travel=Math.min(d,pet==='cat'&&this.toys?.catStep!=null?this.toys.catStep:dt*(this.toys?.running(pet)?68:16));p.x+=dx/d*travel;p.y+=dy/d*travel;p.facing=Math.abs(dy)>Math.abs(dx)*.65?(dy>0?'front':'back'):(dx<0?'left':'right');}p.happy=Math.max(0,p.happy-dt);const node=this.root.querySelector('#room-'+pet);if(!node)continue;node.style.left=p.x+'%';node.style.top=p.y+'%';node.style.zIndex=String(Math.floor(p.y));const depth=this.scene==='garden'?.55+.45*clamp((p.y-33.5)/53.5,0,1):.76+.4*clamp((p.y-minY)/(94-minY),0,1);node.style.width=this.scene==='garden'?`${24*depth}%`:`min(${22*depth}cqw,${28*depth}cqh)`;node.style.height=this.scene==='garden'?`${29*depth}%`:'';node.classList.toggle('happy',p.happy>0);const cv=node.querySelector('canvas');cv.style.transform=p.facing==='left'?'scaleX(-1)':'';
  if(['front','back'].includes(p.facing)&&this.assets.directions){const im=this.assets.directions,c=cv.getContext('2d'),col=(p.facing==='back'?2:0)+(moving?Math.floor(this.elapsed*7)%2:0),row=pet==='cat'?1:0;c.clearRect(0,0,256,256);c.drawImage(im,col*im.width/4,row*im.height/2,im.width/4,im.height/2,0,0,256,256);}else this.drawPet(cv,pet,moving?Math.floor(this.elapsed*8)%4:4);}};
 
 // UI routes and statistics use the same saved state as the existing game.
