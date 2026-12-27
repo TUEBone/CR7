@@ -1304,9 +1304,8 @@ class HomeController {
   room.insertAdjacentHTML('beforeend',`
    <button type="button" aria-label="Minifußball werfen" data-toy="ball">⚽</button>
    <button type="button" aria-label="Laserpointer" data-toy="laser"><svg width="37" height="32" viewBox="0 0 42 32"><g transform="rotate(-30 21 16)"><rect x="4" y="10" width="32" height="12" rx="4" fill="#263545" stroke="#eef"/><path d="M7 13h25" stroke="#849aae" stroke-width="2"/><circle cx="23" cy="16" r="3" fill="#ff4242"/><rect x="34" y="12" width="5" height="8" rx="2" fill="#f32"/></g></svg></button>
-   <i hidden style="position:absolute;z-index:102;pointer-events:none;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 2px 3px red,0 0 12px 6px #ff2020;transform:translate(-50%,-50%)"></i>
-   <output style="position:absolute;bottom:2%;left:50%;transform:translateX(-50%);pointer-events:none;z-index:104;white-space:nowrap;background:#10273eda;color:white;font:bold 13px system-ui;padding:4px 10px;border-radius:16px"></output>`);
-  const [ball,laser]=room.querySelectorAll('[data-toy]'),dot=laser.nextElementSibling,label=dot.nextElementSibling;
+   <i hidden style="position:absolute;z-index:102;pointer-events:none;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 2px 3px red,0 0 12px 6px #ff2020;transform:translate(-50%,-50%)"></i>`);
+  const [ball,laser]=room.querySelectorAll('[data-toy]'),dot=laser.nextElementSibling;
   const trail=document.createElementNS('http://www.w3.org/2000/svg','svg');
   trail.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:101';
   trail.setAttribute('viewBox','0 0 100 100');
@@ -1316,35 +1315,34 @@ class HomeController {
   const cm=96/2.54;
   let points=[],length=0,paid=false;
   const {dog,cat}=this.pets;
-  let mode='',flight=null,finger=null,until=0,notice=0;
+  let mode='',flight=null,finger=null,until=0;
   const place=(node,p)=>{node.style.left=p.x+'%';node.style.top=p.y+'%'};
   const go=(pet,p)=>Object.assign(pet,{tx:p.x,ty:p.y,path:[]});
   const stop=pet=>go(pet,pet);
+  const floor=()=>58*(room.querySelector('.room-interior')?.offsetHeight||room.clientHeight)/room.clientHeight;
   const feet=()=>{
    const r=room.getBoundingClientRect(),a=room.querySelector('#home-ronaldo').getBoundingClientRect();
-   return {x:100*(a.left+a.width/2-r.left)/r.width,y:Math.max(58,100*(a.top+(a.height+Math.min(a.width,a.height))/2-r.top)/r.height)};
+   return {x:100*(a.left+a.width/2-r.left)/r.width,y:Math.max(floor(),100*(a.top+(a.height+Math.min(a.width,a.height))/2-r.top)/r.height)};
   };
   function layout(){
    if(!flight)place(ball,feet());
    const p=feet();place(laser,{x:p.x-100* Math.max(49,room.clientWidth*.14)/room.clientWidth,y:p.y+3});
   }
-  for(const b of [ball,laser])b.style.cssText='position:absolute;z-index:103;transform:translate(-50%,-50%);display:grid;place-items:center;background:transparent;border:none;padding:0;width:44px;height:44px;min-height:0;min-width:0;font:24px/1 system-ui;filter:drop-shadow(0 3px 2px #3218);box-shadow:none;border-radius:50%;touch-action:none';
+  for(const b of [ball,laser])b.style.cssText='position:absolute;z-index:103;transform:translate(-50%,-50%);display:grid;place-items:center;background:transparent;border:none;padding:0;width:44px;height:44px;min-height:0;min-width:0;font:12px/1 system-ui;filter:drop-shadow(0 3px 2px #3218);box-shadow:none;border-radius:50%;touch-action:none';
+  room.style.cursor='pointer';
   layout();
   const resize=new ResizeObserver(layout);resize.observe(room);
-  const hint=()=>{
-   label.textContent=mode==='laser'?(paid?'+10 Wohnmünzen!':points.length?'🐱 '+(length/cm).toFixed(1).replace('.',',')+' cm · ab 5 cm +10 🪙':'Spur ziehen · ab 5 cm +10 🪙'):mode==='ball'?'Zum Werfen auf den Boden tippen':notice>this.elapsed?'+10 Wohnmünzen!':'⚽ '+(this.state.fetchCount||0)+'/5 · +10 🪙';
-  };
-  hint();
+
   const cancel=()=>{
    if(!dot.hidden)stop(cat);
-   dot.hidden=true;finger=null;until=0;points=[];length=0;paid=false;trail.firstChild.setAttribute('points','');hint();
+   dot.hidden=true;finger=null;until=0;points=[];length=0;paid=false;trail.firstChild.setAttribute('points','');
   };
   const point=e=>{
    const r=room.getBoundingClientRect();
-   return {x:clamp(100*(e.clientX-r.left)/r.width,7,93),y:clamp(100*(e.clientY-r.top)/r.height,58,94)};
+   return {x:clamp(100*(e.clientX-r.left)/r.width,7,93),y:clamp(100*(e.clientY-r.top)/r.height,floor(),94)};
   };
   const chase=e=>{
-   if(length>=10*cm)return;
+   if(length>=10*cm-0.001)return;
    const p=point(e),last=points.at(-1);
    if(last){
     const dx=p.x-last.x,dy=p.y-last.y;
@@ -1356,27 +1354,37 @@ class HomeController {
    }
    points.push({...p,length});
    trail.firstChild.setAttribute('points',points.map(q=>q.x+','+q.y).join(' '));
-   dot.hidden=false;place(dot,p);hint();
+   dot.hidden=false;place(dot,p);
   };
   let next=0;
+  const trimTrail=()=>{
+   if(!next||finger!==null||until)return;
+   const rest=points.slice(next);
+   if(rest.length)rest.unshift(cat);
+   trail.firstChild.setAttribute('points',rest.map(q=>q.x+','+q.y).join(' '));
+  };
   const follow=dt=>{
    if(dot.hidden||finger!==null)return;
    let budget=dt*68;
    while(next<points.length){
     const p=points[next],d=Math.hypot(cat.x-p.x,cat.y-p.y);
     go(cat,p);
-    if(d>budget&&d>.15)return budget;
+    if(d>budget&&d>.15){
+     cat.x+=(p.x-cat.x)*budget/d;cat.y+=(p.y-cat.y)*budget/d;
+     trimTrail();return 0;
+    }
     if(d>.15)cat.facing=Math.abs(p.y-cat.y)>Math.abs(p.x-cat.x)*.65?(p.y>cat.y?'front':'back'):(p.x<cat.x?'left':'right');
     budget=Math.max(0,budget-d);cat.x=p.x;cat.y=p.y;next++;
     if(!paid&&p.length>=5*cm){
-     paid=true;credit(this.state,10);cat.happy=1.5;this.save();hint();
+     paid=true;credit(this.state,10);cat.happy=1.5;this.save();
     }
    }
-   if(!until)until=this.elapsed+1.3;
+   trimTrail();
+   if(!until)until=this.elapsed+.25;
    return 0;
   };
   room.addEventListener('pointerdown',e=>{
-   if(mode!=='laser'||finger!==null||e.target.closest('[data-toy]')||e.clientY<room.getBoundingClientRect().top+room.clientHeight*.58)return;
+   if(mode!=='laser'||finger!==null||e.target.closest('[data-toy]')||e.clientY<room.getBoundingClientRect().top+room.clientHeight*floor()/100)return;
    if(points.length&&next<points.length)return;
    cancel();next=0;stop(cat);finger=e.pointerId;room.setPointerCapture(finger);chase(e);e.preventDefault();
   });
@@ -1391,23 +1399,22 @@ class HomeController {
     cancel();mode=mode===toy.dataset.toy?'':toy.dataset.toy;
     room.style.touchAction=mode==='laser'?'none':'';
     for(const b of [ball,laser]){b.style.boxShadow=mode===b.dataset.toy?'0 0 0 2px gold,inset 0 0 12px #fff9':'none';b.setAttribute('aria-pressed',String(mode===b.dataset.toy))}
-    hint();return;
+    return;
    }
    if(!mode&&!flight)return;
-   if(e.clientY<room.getBoundingClientRect().top+room.clientHeight*.58)return;
+   if(e.clientY<room.getBoundingClientRect().top+room.clientHeight*floor()/100)return;
    e.stopPropagation();
    if(mode!=='ball')return;
    const start=feet(),end=point(e);
-   if(Math.hypot(start.x-end.x,start.y-end.y)<6)return;
+   if(Math.hypot(start.x-end.x,start.y-end.y)<2)return;
    mode='';ball.style.boxShadow='none';ball.setAttribute('aria-pressed','false');
-   flight={start,end,t:0};go(dog,end);hint();
-  });
+   flight={start,end,t:0};stop(dog);
+  },true);
   this.toys={
    cancel,dispose(){resize.disconnect();cancel();if(flight)stop(dog)},
    running:pet=>pet==='dog'?!!flight:!dot.hidden,
    tick:dt=>{
     if(until&&finger===null&&this.elapsed>=until)cancel();
-    if(notice&&this.elapsed>=notice){notice=0;hint()}
     this.toys.catStep=follow(dt);
     if(!flight)return;
     const {start,end}=flight;
@@ -1415,7 +1422,7 @@ class HomeController {
     if(t<1){place(ball,{x:start.x+(end.x-start.x)*t,y:start.y+(end.y-start.y)*t-16*Math.sin(Math.PI*t)});return}
     const near=p=>Math.hypot(dog.x-p.x,dog.y-p.y)<.6;
     if(!flight.back){
-     place(ball,end);
+     place(ball,end);go(dog,end);
      if(near(end)){flight.back=true;go(dog,feet())}
      return;
     }
@@ -1424,8 +1431,8 @@ class HomeController {
     if(!near(home))return;
     flight=null;place(ball,home);dog.happy=1.2;
     this.state.fetchCount=((this.state.fetchCount||0)+1)%5;
-    if(!this.state.fetchCount){credit(this.state,10);notice=this.elapsed+2}
-    this.save();hint();
+    if(!this.state.fetchCount){credit(this.state,10);}
+    this.save();
    }
   };
  }
@@ -1449,7 +1456,10 @@ class HomeController {
   if(this.scene==='memory')content='<div id="memory-table"></div><div class="home-actions"><button data-ha="minigames">Zu den Minispielen</button></div>';
   this.root.innerHTML=this.shell(content);
   this.root.style.setProperty("--bathroom",`url("${this.assets['bathroom.png'].src}")`);
-  if(this.scene==='room'){this.drawSeated();this.installToys();}
+  if(this.scene==='room'){this.drawSeated();
+   // Let the furniture observer wrap the artwork before adding floor objects.
+   const room=this.root.querySelector('#home-room');
+   queueMicrotask(()=>{if(!this.dead&&this.scene==='room'&&room.isConnected)this.installToys()});}
   if(this.scene==='memory'){
    this.memoryTable ??= new MemoryTable(() => {
     if(this.state.coins<10)return false;
@@ -1529,7 +1539,7 @@ class HomeController {
  drawAvatar(canvas,frame=0){if(!canvas)return;const c=canvas.getContext('2d');c.clearRect(0,0,canvas.width,canvas.height);const sheet=this.avatarSheet(),e=this.state.equipped,m=HOME_META[e.top][frame],s=canvas.width/384;c.save();c.scale(s,s);c.drawImage(sheet,frame*384,0,384,384,0,0,384,384);this.drawAccessories(c,m,e,1);c.restore();}
  drawAccessories(c,m,e,scale=1){const head=m.head;if(e.head!=='head-none'){const hat=this.assets[e.head+'.png'],w=head.width*(e.head==='hat'?1.9:1.65),h=w*hat.height/hat.width;c.drawImage(hat,head.x-w/2,head.y-h*.78,w,h);}if(e.eyes==='glasses'){const glasses=this.assets['glasses.png'],w=head.width*.86,h=w*glasses.height/glasses.width;c.drawImage(glasses,head.x-w/2,head.eye-h*.5-1,w,h);}}
  drawPet(canvas,pet,frame){const c=canvas.getContext('2d');c.clearRect(0,0,canvas.width,canvas.height);const size=Math.min(canvas.width,canvas.height*1.2);c.save();if(canvas.closest('.care-stage')){const t=careTransform(pet);c.translate(canvas.width*this.care.pan.x/100,canvas.height*this.care.pan.y/100);c.translate(canvas.width*t.cx/100,canvas.height*(t.cy+t.offsetY)/100);c.scale(t.scale,t.scale);c.translate(-canvas.width*t.cx/100,-canvas.height*t.cy/100);}c.drawImage(this.assets[pet+'.png'],frame*256,0,256,256,(canvas.width-size)/2,(canvas.height-size)/2,size,size);c.restore();}
- frame(stamp){if(this.dead)return;const dt=Math.min(.05,Math.max(0,(stamp-this.last)/1000));this.last=stamp;if(!document.hidden&&document.hasFocus()){
+ frame(stamp){if(this.dead)return;const dt=Math.min(.05,Math.max(0,(stamp-this.last)/1000));this.last=stamp;if(!document.hidden&&(this.scene==='room'||document.hasFocus())){
   this.elapsed+=dt;
   if(this.scene==='room'||this.scene==='garden')this.frameRoom(dt);
   if(this.scene==='beds')this.updateBeds();
