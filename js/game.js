@@ -1316,7 +1316,15 @@ class HomeController {
   let points=[],length=0,paid=false;
   const {dog,cat}=this.pets;
   let mode='',flight=null,finger=null,until=0;
-  const place=(node,p)=>{node.style.left=p.x+'%';node.style.top=p.y+'%'};
+  const ballIcon=ball.querySelector('svg');
+  const place=(node,p)=>{
+   node.style.left=p.x+'%';node.style.top=p.y+'%';
+   if(node===ball){
+    const back=floor(),depth=clamp((p.y-back)/(94-back),0,1);
+    const size=(12+5*depth)+'px';
+    ballIcon.style.width=size;ballIcon.style.height=size;
+   }
+  };
   const go=(pet,p)=>Object.assign(pet,{tx:p.x,ty:p.y,path:[]});
   const stop=pet=>go(pet,pet);
   const floor=()=>58*(room.querySelector('.room-interior')?.offsetHeight||room.clientHeight)/room.clientHeight;
@@ -1325,7 +1333,7 @@ class HomeController {
    return {x:100*(a.left+a.width/2-r.left)/r.width,y:Math.max(floor(),100*(a.top+(a.height+Math.min(a.width,a.height))/2-r.top)/r.height)};
   };
   function layout(){
-   if(!flight)place(ball,feet());
+   place(ball,flight?flight.end:feet());
    const p=feet();place(laser,{x:p.x-100* Math.max(49,room.clientWidth*.14)/room.clientWidth,y:p.y+3});
   }
   for(const b of [ball,laser])b.style.cssText='position:absolute;z-index:103;transform:translate(-50%,-50%);display:grid;place-items:center;background:transparent;border:none;padding:0;width:44px;height:44px;min-height:0;min-width:0;font:12px/1 system-ui;transition:none;box-shadow:none;border-radius:50%;touch-action:none';
