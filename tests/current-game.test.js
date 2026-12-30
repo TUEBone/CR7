@@ -90,3 +90,13 @@ test('Messi shoots in profile and Ronaldo takes over in goal during his penaltie
   renderer.penalty({shooter:'ronaldo', phase:'direction', flight:0}, 0);
   assert.deepEqual(sprites, [['keeper','idle_front'], ['ronaldo','shoot_side']]);
 });
+
+test('fetch progress starts at zero, migrates older saves and preserves a valid partial reward',()=>{
+  const state=a.freshState();
+  assert.equal(state.home.fetchCount,0);
+  assert.equal(a.importCode(a.exportCode(state)).home.fetchCount,0);
+  state.home.fetchCount=3;
+  assert.equal(a.importCode(a.exportCode(state)).home.fetchCount,3);
+  delete state.home.fetchCount;
+  assert.equal(a.validateState(state).home.fetchCount,0);
+});

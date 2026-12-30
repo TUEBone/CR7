@@ -441,7 +441,7 @@ for(const [id,name,icon,price,unlock] of [['salmon','Lachsmenü','🍣',5,10],['
 const PET_NAMES={dog:'Hund',cat:'Katze'};
 const freshHome=()=>({version:1,estate:freshEstate(),coins:100,earned:0,owned:HOME_ITEMS.filter(i=>i.price===0).map(i=>i.id),
  equipped:{head:'head-none',eyes:'eyes-none',top:'tee',bottom:'jeans',shoes:'white-shoes'},
- food:Object.fromEntries(FOODS.map(f=>[f.id,f.id==='kibble'?6:0])),pets:{dog:{satiety:50},cat:{satiety:50}},stats:{feeds:0,care:0,walks:0,bestWalk:0}});
+ food:Object.fromEntries(FOODS.map(f=>[f.id,f.id==='kibble'?6:0])),pets:{dog:{satiety:50},cat:{satiety:50}},stats:{feeds:0,care:0,walks:0,bestWalk:0},fetchCount:0});
 function validateHome(raw){
  if(raw===undefined)return freshHome();
  const integer=(x,max=1000000000)=>Number.isSafeInteger(x)&&x>=0&&x<=max;
