@@ -1,5 +1,6 @@
 import {openPitchDream} from "./pitch-dream.js";
 import {openDream,openDreamStats} from "./dream.js";
+import {mountStadtLandMenu} from "./stadtland.js";
 
 // The home controller rebuilds the room when furniture or pets change.
 function mountSleepAction() {
@@ -46,7 +47,7 @@ function mountSleepAction() {
   sleep.onclick = event => {
     event.stopPropagation();
     const menu=document.createElement('dialog');
-    menu.className='room-action-menu';
+    menu.className='room-action-menu dream-choice-menu';
     menu.innerHTML='<h2>Welcher Traum?</h2><button data-game="horde">Schattengegner</button><button data-game="pitch">Flucht durchs Traumstadion</button><button>Zurück</button>';
     document.body.append(menu);
     menu.onclose=()=>menu.remove();
@@ -84,8 +85,9 @@ function mountSleepAction() {
   root.querySelector('.home-heading h2').textContent='Ronaldos Zuhause';
 }
 if (typeof document !== 'undefined') {
-  new MutationObserver(mountSleepAction).observe(document.querySelector('#overlay'), {childList:true, subtree:true});
-  mountSleepAction();
+  const mountHomeMenus=()=>{mountSleepAction();mountStadtLandMenu();};
+  new MutationObserver(mountHomeMenus).observe(document.querySelector('#overlay'), {childList:true, subtree:true});
+  mountHomeMenus();
 }
 
 const BOARD_SIZES = [

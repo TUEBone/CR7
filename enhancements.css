@@ -338,3 +338,93 @@ body:has(#home-root[data-scene="room"]) {overflow:hidden}
 .pitch-dream::backdrop{background:radial-gradient(ellipse at 2% 16%,#c7fff9 0%,#629ca9 2%,transparent 17%),radial-gradient(ellipse at 98% 16%,#c7fff9 0%,#629ca9 2%,transparent 17%),radial-gradient(ellipse at 30% 105%,#acc8d7,transparent 35%),radial-gradient(ellipse at 85% 98%,#7891b4,transparent 32%),linear-gradient(#10172d,#223852 70%,#455e73)}.pitch-grid .next svg{z-index:3;pointer-events:none}.pitch-player.shot small{animation:pitch-shot .55s ease-out forwards}@keyframes pitch-shot{to{transform:translate(90%,-50%) scale(.6)}}
 .pitch-grid{position:relative;grid-template-rows:repeat(6,1fr);overflow:clip}.pitch-queue{display:flex;justify-content:center;gap:12px}.pitch-queue span{display:grid;justify-items:center;font-size:.8rem;color:#c6d9d3}.pitch-queue svg{width:32px;height:32px;background:#244f40;border-radius:6px}.pitch-queue span:first-child svg{outline:2px solid #8ff5d0}.pitch-runner{position:absolute;width:18%;aspect-ratio:1;pointer-events:none;z-index:5;background-repeat:no-repeat}.pitch-runner.messi{width:25%;z-index:4}.pitch-runner small{position:absolute;bottom:2%;right:14%;font-size:clamp(10px,2.4vw,16px)}.pitch-grid .gold-net{width:115%;height:115%;inset:-9% auto auto -8%;filter:drop-shadow(0 2px 3px #55320c)}.pitch-grid .next{outline-offset:-3px}
 .pitch-grid>div{position:relative;border:1px solid #d6ffdc38;display:grid;place-items:center}.pitch-grid>div b{font-size:clamp(16px,5vw,32px)}
+
+/* Separate dream choices vertically, including on narrow, short screens. */
+.room-action-menu.dream-choice-menu {box-sizing:border-box;width:min(90vw,440px);padding:20px;overflow:auto;text-align:center}
+.dream-choice-menu h2 {margin:0 0 20px}
+.dream-choice-menu>button {display:block;position:static;transform:none;width:100%;height:auto;min-height:54px;margin:0;padding:13px 10px;white-space:normal;line-height:1.35}
+.dream-choice-menu>button+button {margin-top:14px}
+#home-root[data-scene="minigames"] .home-actions:has([data-stadtland]) {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#home-root[data-scene="minigames"] [data-ha="room"] {grid-column:1/-1}
+
+/* Stadt, Land, Fluss – subdued pitch greens and bright playing cards. */
+#stadtland-game {
+  box-sizing:border-box;width:min(94vw,740px);max-width:94vw;max-height:92dvh;
+  padding:0;border:1px solid #87b391;border-radius:20px;overflow:auto;
+  color:#f4fff5;background:#153e2c;box-shadow:0 18px 70px #051c13aa;
+  text-align:left;font:16px/1.35 system-ui,sans-serif;overscroll-behavior:contain;
+}
+#stadtland-game::backdrop {background:#0b2119ce}
+#stadtland-game .sl-shell {padding:clamp(12px,3vw,24px);background:repeating-linear-gradient(90deg,#ffffff06 0 70px,transparent 70px 140px),linear-gradient(160deg,#245b3d,#163e2e 75%)}
+#stadtland-game .sl-header {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px}
+#stadtland-game h2 {font-size:clamp(19px,4.6vw,27px);line-height:1.15;letter-spacing:-.03em;color:#fff;margin:0}
+#stadtland-game h3 {font-size:clamp(20px,5vw,27px);line-height:1.15;margin:0;overflow-wrap:anywhere}
+#stadtland-game p {margin:0;color:inherit;font-size:inherit}
+#stadtland-game button {box-sizing:border-box;min-height:44px;padding:10px 14px;border:1px solid #b1c9a9;border-radius:10px;background:#eff7e9;color:#204c36;font:700 15px/1.2 system-ui,sans-serif;white-space:normal;transform:none;touch-action:manipulation;cursor:pointer}
+#stadtland-game button:hover {background:#d9edcc}
+#stadtland-game button:focus-visible,#stadtland-game input:focus-visible,#stadtland-game select:focus-visible,#stadtland-game textarea:focus-visible {outline:3px solid #ffcf5c;outline-offset:3px}
+#stadtland-game button.sl-primary {background:#f4d276;color:#203b27;border-color:#ffe8a6}
+#stadtland-game button.sl-primary:hover {background:#ffe5a0}
+#stadtland-game .sl-close,#stadtland-game .sl-quiet {min-height:38px;flex-shrink:0;background:#ffffff0b;color:#ecf8ed;border-color:#b4d2b88a;font-size:13px;padding:8px 11px}
+#stadtland-game .sl-menu,#stadtland-game .sl-setup,#stadtland-game .sl-finish {display:grid;gap:12px}
+#stadtland-game .sl-menu-pitch {display:grid;place-items:center;position:relative;min-height:136px;overflow:hidden;border:1px solid #a9d8ae80;border-radius:14px;background:linear-gradient(90deg,#0000 calc(50% - 1px),#d2ebd5a0 calc(50% - 1px),#d2ebd5a0 calc(50% + 1px),#0000 calc(50% + 1px)),repeating-linear-gradient(90deg,#529153 0 50px,#46854b 50px 100px)}
+#stadtland-game .sl-menu-pitch:before {content:'';position:absolute;inset:10px;border:2px solid #dcefd3a0;border-radius:5px}
+#stadtland-game .sl-kickoff {display:grid;place-items:center;z-index:1;position:relative;width:106px;aspect-ratio:1;border:2px solid #e8f4e3;border-radius:50%;background:#286341;color:white;font-size:35px;font-weight:900;letter-spacing:.03em;display:flex;justify-content:center;align-items:center;box-shadow:0 5px 15px #153d2880}
+#stadtland-game .sl-kickoff span {color:#f4d276}
+#stadtland-game .sl-mode {text-align:left;padding:16px 18px;font-size:19px;color:#214c36;display:grid;gap:5px}
+#stadtland-game .sl-mode small {font-size:13px;font-weight:500;color:#4e6954}
+#stadtland-game .sl-names {display:grid;gap:9px}
+#stadtland-game .sl-name {display:flex;align-items:center;gap:10px}
+#stadtland-game .sl-name input {min-width:0;flex:1}
+#stadtland-game .sl-player-number {display:grid;place-items:center;flex:none;width:34px;height:34px;border:1px solid #1d472f44;border-radius:50%;background:var(--team,#e2f0cf);color:#244b36;font-weight:900}
+#stadtland-game input:not([type=checkbox]),#stadtland-game select,#stadtland-game textarea {box-sizing:border-box;border:1px solid #a4c4a4;border-radius:9px;background:#f8fff4;color:#214b34;padding:11px 12px;font:inherit;width:100%;min-height:44px;user-select:text;touch-action:auto}
+#stadtland-game textarea {resize:vertical;min-height:70px}
+#stadtland-game .sl-rounds {display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700}
+#stadtland-game .sl-rounds select {width:auto;min-width:85px}
+#stadtland-game .sl-game-meta {display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
+#stadtland-game .sl-progress {height:5px;border-radius:99px;background:#ffffff22;margin:9px 0 14px;overflow:hidden}
+#stadtland-game .sl-progress span {display:block;background:#e6cf7c;height:100%;border-radius:99px}
+#stadtland-game .sl-card {background:#f6faee;color:#204a32;border:2px solid #a8cba7;border-radius:18px;text-align:center;padding:clamp(14px,4vw,25px);box-shadow:0 6px 0 #092d1b55}
+#stadtland-game .sl-category-label {display:block;text-transform:uppercase;letter-spacing:.12em;font-size:11px;color:#59745a;font-weight:800;margin:0 0 7px}
+#stadtland-game .sl-card h3 {font-size:clamp(23px,6.6vw,36px)}
+#stadtland-game .sl-letter {width:min(190px,100%);min-height:112px;display:grid;place-items:center;border:0;margin:13px auto 16px;padding:8px;background:#dcecd6;border-radius:14px;color:#183d29;font-variant-numeric:tabular-nums}
+#stadtland-game .sl-letter b {display:block;font:900 clamp(74px,18vw,112px)/1 system-ui,sans-serif}
+#stadtland-game .sl-letter-button {border:1px solid #89b181;min-height:132px}
+#stadtland-game .sl-letter small {display:block;font-size:12px;margin:4px 0 2px;color:#3e7045}
+#stadtland-game .sl-round-actions {display:grid;gap:9px}
+#stadtland-game .sl-prompt {font-weight:600}
+#stadtland-game .sl-result {display:grid;gap:5px;border-radius:9px;background:#e0edd7;padding:12px;margin:0 0 4px;font-weight:700}
+#stadtland-game .sl-result strong {font-size:24px;overflow-wrap:anywhere}
+#stadtland-game .sl-result small {font-weight:500;font-size:13px}
+#stadtland-game .sl-players {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;margin:16px 0 0}
+#stadtland-game .sl-player {color:#23452f;background:#f3f8ed;border:2px solid transparent;border-radius:12px;min-width:0;overflow:hidden}
+#stadtland-game .sl-player.sl-winning {border-color:#f8ce61;box-shadow:0 0 0 2px #f8ce6150}
+#stadtland-game .sl-player-head {display:flex;align-items:center;gap:8px;padding:10px;width:100%;background:var(--team);color:#23452f;border:0;border-radius:9px;text-align:left}
+#stadtland-game button.sl-player-head {min-height:62px}
+#stadtland-game button.sl-player-head:hover {background:#f7d68c}
+#stadtland-game .sl-player-name {font-weight:750;flex:1;min-width:0;overflow-wrap:anywhere}
+#stadtland-game .sl-player-name small {display:block;font-size:11px;margin-top:3px;font-weight:500}
+#stadtland-game .sl-player-head>strong {font-size:12px;flex:none}
+#stadtland-game .sl-stack {display:flex;flex-wrap:wrap;gap:4px;padding:7px}
+#stadtland-game .sl-won {display:grid;align-content:center;justify-items:center;min-width:32px;max-width:57px;min-height:44px;background:white;border:1px solid #a6c39f;border-radius:5px;padding:3px 4px}
+#stadtland-game .sl-won b {font-weight:900;color:#347746;font-size:16px}
+#stadtland-game .sl-won small {font-size:8px;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+#stadtland-game .sl-skip {display:block;width:100%;margin-top:12px}
+#stadtland-game .sl-finish {text-align:center}
+#stadtland-game .sl-finish-title {font-size:clamp(21px,5vw,27px);font-weight:800;color:#f5da87}
+#stadtland-game .sl-rank {display:flex;justify-content:space-between;align-items:center;gap:10px;background:#f3f9e9;color:#244b35;border-radius:9px;padding:12px}
+#stadtland-game .sl-subhead {display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+#stadtland-game .sl-subhead strong {font-size:13px}
+#stadtland-game .sl-presets {display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+#stadtland-game .sl-presets button {flex:1;padding:8px 9px;font-size:13px}
+#stadtland-game .sl-category-list {display:grid;gap:6px;max-height:min(37dvh,310px);overflow:auto;margin:10px 0 16px;padding:3px;scrollbar-color:#add0a4 #1b4a33}
+#stadtland-game .sl-cat-row {display:flex;align-items:center;gap:5px;border:1px solid #a3caaf70;padding:6px;border-radius:9px;background:#ffffff10}
+#stadtland-game .sl-cat-row label {display:flex;align-items:center;flex:1;gap:9px;min-height:38px;min-width:0;cursor:pointer;overflow-wrap:anywhere}
+#stadtland-game .sl-cat-row input {width:20px;height:20px;accent-color:#e8c86d;flex:none}
+#stadtland-game .sl-cat-row button {font-size:12px;padding:7px;min-height:36px}
+#stadtland-game .sl-add {display:grid;gap:8px;margin:0 0 14px}
+#stadtland-game .sl-add label {display:grid;gap:6px}
+#stadtland-game .sl-notice {color:#ffe49e;margin:8px 0;font-weight:600}
+#stadtland-game [data-sl-action="categories-done"] {width:100%;margin-top:4px}
+@media(min-width:650px){#stadtland-game[data-screen="menu"] .sl-menu {grid-template-columns:1fr 1fr}#stadtland-game .sl-menu-pitch,#stadtland-game .sl-menu>[data-sl-action="categories"] {grid-column:1/-1}}
+@media(max-height:500px) and (min-width:600px){#stadtland-game .sl-header {margin-bottom:8px}#stadtland-game .sl-menu-pitch {min-height:90px}#stadtland-game .sl-kickoff {width:70px;font-size:26px}#stadtland-game .sl-card {padding:10px}#stadtland-game .sl-letter {min-height:72px;margin:6px auto}#stadtland-game .sl-letter b {font-size:64px}#stadtland-game .sl-players {margin-top:10px}}

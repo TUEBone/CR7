@@ -20,6 +20,12 @@ dream = (repo / 'js/dream.js').read_text().replace('export ', '')
 memory = (repo / 'js/memory.js').read_text().replace('export ', '')
 memory = memory.replace('import {openDream,openDreamStats} from "./dream.js";', dream)
 memory = memory.replace('import {openPitchDream} from "./pitch-dream.js";', (repo / 'js/pitch-dream.js').read_text().replace('export ', ''))
+# Keep the word game's lexical scope isolated when bundling ES modules.
+word_data = (repo / 'js/stadtland-data.js').read_text().replace('export ', '')
+word_game = (repo / 'js/stadtland.js').read_text().replace('export ', '')
+word_game = word_game.replace("import {CATEGORIES, EXAMPLES} from './stadtland-data.js';", word_data)
+memory = memory.replace('import {mountStadtLandMenu} from "./stadtland.js";',
+                        'const mountStadtLandMenu = (() => {\n' + word_game + '\nreturn mountStadtLandMenu;\n})();')
 source = source.replace('import {MemoryTable} from "./memory.js";', memory)
 # Resolve local photos, sprites and home assets without an HTTP server.
 resources = {f'../{path.relative_to(repo).as_posix()}': data_url(path)
