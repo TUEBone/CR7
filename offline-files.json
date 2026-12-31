@@ -393,15 +393,15 @@
  },
  {
   "path": "js/dream.js",
-  "sha": "0a9c50a8a52625971e9f3c1e16dac9e688d1b939"
+  "sha": "bd848f65482b9e449cad1a30c240274fc64c54b8"
  },
  {
   "path": "js/game.js",
-  "sha": "5c8b2f9973fe2ba68c5efb5b8b886fc20d1135e9"
+  "sha": "9d5b0a79e70e4ce3e9a6ddd3955bc43e28b5e80c"
  },
  {
   "path": "js/memory.js",
-  "sha": "15f7e4f3efab07a87b29ef5fd88df61f7d521361"
+  "sha": "1c379c051fabd6dc210b5bab6cc43866665959a2"
  },
  {
   "path": "js/models.js",

@@ -100,3 +100,14 @@ test('fetch progress starts at zero, migrates older saves and preserves a valid 
   delete state.home.fetchCount;
   assert.equal(a.validateState(state).home.fetchCount,0);
 });
+
+
+test('dream abilities persist in portable saves, migrate old saves and reject invalid ranks',()=>{
+ const s=a.freshState();delete s.home.dreamAbilities;
+ const old=a.validateState(s);
+ assert.equal(JSON.stringify(old.home.dreamAbilities),JSON.stringify({points:0,strength:0,defense:0,speed:0}));
+ old.home.dreamAbilities={points:2,strength:4,defense:7,speed:10};
+ assert.equal(JSON.stringify(a.importCode(a.exportCode(old)).home.dreamAbilities),JSON.stringify(old.home.dreamAbilities));
+ old.home.dreamAbilities.speed=11;assert.throws(()=>a.exportCode(old));
+ old.home.dreamAbilities.speed=10;old.home.dreamAbilities.points=-1;assert.throws(()=>a.exportCode(old));
+});

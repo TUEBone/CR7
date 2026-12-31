@@ -53,7 +53,47 @@ export function careerShotMultiplier(points=0){
  return (10+stages)/10;
 }
 
-export function openDream(bed,onLevelWon=()=>{},careerPoints=0) {
+// Permanent boss rewards, separate from the star upgrades of each individual dream.
+export const freshDreamAbilities=()=>({points:0,strength:0,defense:0,speed:0});
+const abilityNames=[['strength','Stärke',10,'Schusskraft'],['defense','Verteidigung',-5,'erlittener Schaden'],['speed','Geschwindigkeit',10,'Laufgeschwindigkeit']];
+export function spendDreamPoint(abilities,key){
+ if(!abilityNames.some(([id])=>id===key)||abilities.points<=0||abilities[key]>=10)return false;
+ abilities.points--;abilities[key]++;return true;
+}
+export function bossSkillDrop(random=Math.random){return random()<.1;}
+export function dreamAbilityBonuses(abilities=freshDreamAbilities(),career=1){
+ return {power:career+abilities.strength/10,damageTaken:1-abilities.defense/20,speed:1+abilities.speed/10};
+}
+function renderAbilities(container,abilities,onChange,onBack){
+ container.replaceChildren();
+ const heading=document.createElement('h2');heading.textContent='Dauerhafte Fähigkeiten';container.append(heading);
+ const points=document.createElement('p');points.textContent='💎 '+abilities.points+' freie Skillpunkte';points.setAttribute('role','status');container.append(points);
+ const hint=document.createElement('p');hint.textContent='Jeder Boss kann mit 10 % Chance eine Skillpunkt-Truhe hinterlassen. Deine Fähigkeiten bleiben in allen Träumen erhalten.';container.append(hint);
+ for(const [key,name,perPoint,benefit] of abilityNames){
+  const rank=abilities[key],button=document.createElement('button');
+  const percent=rank*perPoint;
+  button.textContent=name+' · '+rank+'/10 · '+(percent>=0?'+':'')+percent+' % '+benefit+' (je '+(perPoint>0?'+':'')+perPoint+' %)'+(rank===10?' · MAX':abilities.points>0?' · +1':'');
+  button.disabled=rank===10||abilities.points<=0;
+  button.onclick=()=>{
+   if(spendDreamPoint(abilities,key)){onChange();renderAbilities(container,abilities,onChange,onBack);}
+  };
+  container.append(button);
+ }
+ const back=document.createElement('button');back.textContent='Zurück';back.onclick=onBack;container.append(back);
+ (container.querySelector('button:not(:disabled)')||back).focus();
+}
+export function openDreamAbilities(trigger,abilities=freshDreamAbilities(),onChange=()=>{}){
+ const dialog=document.createElement('dialog');
+ dialog.className='room-action-menu dream-choice-menu';
+ dialog.setAttribute('aria-label','Dauerhafte Traumfähigkeiten');
+ dialog.addEventListener('close',()=>{dialog.remove();trigger.focus();},{once:true});
+ document.body.append(dialog);
+ renderAbilities(dialog,abilities,onChange,()=>dialog.close());
+ dialog.showModal();
+ dialog.querySelector('button:not(:disabled)')?.focus();
+}
+
+export function openDream(bed,onLevelWon=()=>{},careerPoints=0,abilities=freshDreamAbilities(),onAbilitiesChanged=()=>{}) {
  const careerMultiplier=careerShotMultiplier(careerPoints);
  const dialog=document.createElement('dialog');
  dialog.id='dream-arena';
@@ -71,8 +111,10 @@ export function openDream(bed,onLevelWon=()=>{},careerPoints=0) {
  let spawn=0,shot=0,kick=0,invincible=0,shield=0,regen=0,kills=0,stars=0,cost=5;
  let aim=Math.PI/2,manual=false,walk=0,heading=aim,locked=false,gamepadPause=false,menuPad=false;
  const player={x:0,y:0,hp:120,max:120}, skills=Array(dreamSkills.length).fill(0);
- const standardBallDamage=(rank=skills[3])=>2*(1+.25*rank)*careerMultiplier;
- const satelliteBallDamage=(rank=skills[7])=>2*rank*careerMultiplier;
+ const permanent=()=>dreamAbilityBonuses(abilities,careerMultiplier);
+ const standardBallDamage=(rank=skills[3])=>2*(1+.25*rank)*permanent().power;
+ const satelliteBallDamage=(rank=skills[7])=>2*rank*permanent().power;
+ let chestNotice=0;
  let hordeWave=0,horde=false;
  let nextWave=4;
  let enemies=[],balls=[],drops=[],effects=[],trail=[];
@@ -116,11 +158,11 @@ export function openDream(bed,onLevelWon=()=>{},careerPoints=0) {
  function pause(){
   if(state!=='play'&&state!=='pause')return;
   state='pause';menu('Traumpause',[
-   ['Weiterspielen',resume],['Zielen: '+(manual?'Manuell':'Automatisch'),()=>{manual=!manual;pause();}],
+   ['Weiterspielen',resume],['Dauerhafte Fähigkeiten · '+abilities.points+' frei',()=>{state='abilities';renderAbilities(panel,abilities,onAbilitiesChanged,()=>{state='pause';pause();});}],['Zielen: '+(manual?'Manuell':'Automatisch'),()=>{manual=!manual;pause();}],
    ['Schadenswerte',()=>{
     menu('Schadenswerte',[['Zurück',pause]]);
     const list=document.createElement('p');
-    list.textContent=['Karrierebonus: '+careerMultiplier.toLocaleString('de-DE',{minimumFractionDigits:1})+'× Ball-Schusskraft','Standardschuss: '+standardBallDamage().toLocaleString('de-DE')+' Schaden',...dreamSkills.flatMap(([name],i)=>skills[i]?[name+': '+damageInfo(i,skills[i])]:[])].join(' · ');
+    list.textContent=['Karrierebonus: '+careerMultiplier.toLocaleString('de-DE',{minimumFractionDigits:1})+'× Ball-Schusskraft','Dauerhafte Stärke: +'+abilities.strength*10+' %','Standardschuss: '+standardBallDamage().toLocaleString('de-DE')+' Schaden',...dreamSkills.flatMap(([name],i)=>skills[i]?[name+': '+damageInfo(i,skills[i])]:[])].join(' · ');
     panel.insertBefore(list,panel.querySelector('button'));
    }],['Aufwachen',close]]);
  }
@@ -155,7 +197,7 @@ export function openDream(bed,onLevelWon=()=>{},careerPoints=0) {
   menu('Wähle deinen Traumskill',buttons);
  }
  pauseButton.onclick=pause;
- listen(dialog,'cancel',e=>{e.preventDefault();if(state==='play')pause();else if(state==='pause')resume();else if(state==='end')close();});
+ listen(dialog,'cancel',e=>{e.preventDefault();if(state==='play')pause();else if(state==='pause')resume();else if(state==='abilities'){state='pause';pause();}else if(state==='end')close();});
  listen(window,'blur',()=>{if(state==='play')pause();});
  listen(document,'visibilitychange',()=>{if(document.hidden&&state==='play')pause();});
  function key(e,down){
@@ -163,7 +205,7 @@ export function openDream(bed,onLevelWon=()=>{},careerPoints=0) {
   if(!['arrowleft','arrowup','arrowright','arrowdown','a','s','d','w',' ','enter','escape','backspace'].includes(k))return;
   if(state!=='play'){
    if(down&&k.startsWith('arrow')){e.preventDefault();cycle(k==='arrowup'||k==='arrowleft'?-1:1);}
-   if(down&&(k==='escape'||k==='backspace')&&state==='pause'){e.preventDefault();resume();}
+   if(down&&(k==='escape'||k==='backspace')&&(state==='pause'||state==='abilities')){e.preventDefault();if(state==='abilities'){state='pause';pause();}else resume();}
    return;
   }
   e.preventDefault();
@@ -171,7 +213,7 @@ export function openDream(bed,onLevelWon=()=>{},careerPoints=0) {
   if(k==='enter'||k===' ')locked=down;
   if(down)keys.add(k);else keys.delete(k);
  }
- function cycle(dir){const bs=[...panel.querySelectorAll('button')];if(bs.length)bs[(bs.indexOf(document.activeElement)+dir+bs.length)%bs.length].focus();}
+ function cycle(dir){const bs=[...panel.querySelectorAll('button:not(:disabled)')];if(bs.length)bs[(bs.indexOf(document.activeElement)+dir+bs.length)%bs.length].focus();}
  listen(window,'keydown',e=>key(e,true),{capture:true});listen(window,'keyup',e=>key(e,false),{capture:true});
  const pointer=(e)=>({x:e.offsetX*width/canvas.clientWidth,y:e.offsetY*height/canvas.clientHeight});
  listen(canvas,'pointerdown',e=>{
@@ -271,11 +313,17 @@ export function openDream(bed,onLevelWon=()=>{},careerPoints=0) {
  }
  function hit(e,damage){if(e.hp<=0)return;e.hp-=damage;
   if(e.hp<=0){kills++;if(horde)hordeKills++;drops.push({x:e.x,y:e.y});
+   if(e.boss&&bossSkillDrop())drops.push({x:bound(e.x+24,18,width-18),y:bound(e.y,20,height-20),chest:true});
    if(skills[15]&&kills%5===0)for(const other of enemies)if(distance(other,e)<160)other.stun=skills[15];
   }
  }
+ function collectChest(d){
+  if(d.collected)return false;
+  d.collected=true;abilities.points=Math.min(1000000000,abilities.points+1);
+  chestNotice=3;onAbilitiesChanged();return true;
+ }
  function update(dt,pad){
-  elapsed+=dt;spawn-=dt;shot-=dt;kick-=dt;invincible-=dt;shield-=dt;regen+=dt;
+  elapsed+=dt;chestNotice=Math.max(0,chestNotice-dt);spawn-=dt;shot-=dt;kick-=dt;invincible-=dt;shield-=dt;regen+=dt;
   if(regen>=3){regen-=3;player.hp=Math.min(player.max,player.hp+skills[8]);}
   const limit=[20,20,25,30,30][level-1];
   if(horde && elapsed>=(hordeWave+1)*30){
@@ -308,11 +356,11 @@ export function openDream(bed,onLevelWon=()=>{},careerPoints=0) {
    if(manual&&Math.hypot(pad.axes[2],pad.axes[3])>.25){aim=Math.atan2(pad.axes[3],pad.axes[2]);directed=true;}
   }
   const previous={x:player.x,y:player.y};
-  const len=Math.hypot(dx,dy),speed=155*(1+.15*skills[12]);
+  const len=Math.hypot(dx,dy),speed=155*(permanent().speed+.15*skills[12]);
   if(len>.1){heading=Math.atan2(dy,dx);walk+=dt*10;player.x=bound(player.x+dx/Math.max(1,len)*speed*dt,18,width-18);player.y=bound(player.y+dy/Math.max(1,len)*speed*dt,20,height-20);}
   else walk=0;
   if(invincible<=0 && hazards().some(({x,y,alpha})=>alpha>=.99 && ((player.x-x*width)/32)**2+((player.y-y*height)/20)**2<=1)){
-   player.hp-=4;invincible=1;if(player.hp<=0){finish(false);return;}
+   player.hp-=4*permanent().damageTaken;invincible=1;if(player.hp<=0){finish(false);return;}
   }
   trail=trail.filter(flame=>(flame.life-=dt)>0);
   if(skills[16] && distance(previous,player)>0 && (!trail.length || distance(previous,trail[trail.length-1])>=9)){
@@ -368,15 +416,22 @@ export function openDream(bed,onLevelWon=()=>{},careerPoints=0) {
    if(e.hp>0&&invincible<=0&&(attacking||distance(e,player)<(e.boss?34:22))){
     invincible=1;
     if(skills[9]&&shield<=0){shield=20/skills[9];continue;}
-    player.hp-=(attacking?25:e.damage)*(1-.2*skills[11]);
+    player.hp-=(attacking?25:e.damage)*(1-.2*skills[11])*permanent().damageTaken;
     if(skills[14])for(const other of enemies)if(distance(player,other)<85){const a=Math.atan2(other.y-player.y,other.x-player.x);other.x=bound(other.x+Math.cos(a)*45*skills[14],15,width-15);other.y=bound(other.y+Math.sin(a)*45*skills[14],15,height-15);}
     if(player.hp<=0){finish(false);return;}
    }
   }
   const completed=enemies.some(e=>e.boss&&e.hp<=0);
   enemies=enemies.filter(e=>e.hp>0);
+  let wonChest=false;
   for(const d of drops){
    const dist=distance(player,d);
+   // Story levels end immediately upon a boss victory: give any chest as part of the level reward.
+   if(d.chest){
+    if(completed&&!horde)wonChest=collectChest(d)||wonChest;
+    else if(dist<28)collectChest(d);
+    continue;
+   }
    if(dist<18){stars++;collectedStars++;d.collected=true;}
    else if(dist<42+35*skills[13]){const step=Math.min(dist,240*dt);d.x+=(player.x-d.x)/dist*step;d.y+=(player.y-d.y)/dist*step;}
   }
@@ -385,12 +440,12 @@ export function openDream(bed,onLevelWon=()=>{},careerPoints=0) {
    onLevelWon();
    if(level===5){
     reached=1;saveStats();
-    state='between';menu('Level 5 geschafft! +10 Wohnmünzen',[
+    state='between';menu('Level 5 geschafft! +10 Wohnmünzen'+(wonChest?' · 💎 Truhe: +1 Skillpunkt':''),[
      ['Aufwachen',close],['Hordenmodus',()=>{horde=true;elapsed=0;saveStats();nextWave=4;spawn=0;enemies=[];balls=[];effects=[];trail=[];resume();}]
     ]);return;
    }
    state='between';
-   menu('Level '+level+' geschafft! +10 Wohnmünzen',[['Weiter zu Level '+(level+1),()=>{
+   menu('Level '+level+' geschafft! +10 Wohnmünzen'+(wonChest?' · 💎 Truhe: +1 Skillpunkt':''),[['Weiter zu Level '+(level+1),()=>{
     level++;elapsed=0;nextWave=4;spawn=0;bossSpawned=false;enemies=[];balls=[];trail=[];effects=[];
     resume();upgrade();
    }]]);
@@ -460,7 +515,14 @@ export function openDream(bed,onLevelWon=()=>{},careerPoints=0) {
   }
   ctx.globalAlpha=1;
   for(const e of enemies)if(e.boss&&e.attack)special(e,true);
-  for(const d of drops)label(d,'★','#ffdc60',21);
+  for(const d of drops){
+   if(!d.chest){label(d,'★','#ffdc60',21);continue;}
+   ctx.save();ctx.translate(d.x,d.y);
+   ctx.shadowColor='#ffce5c';ctx.shadowBlur=14;ctx.fillStyle='#b87327';ctx.fillRect(-15,-12,30,22);
+   ctx.shadowBlur=0;ctx.strokeStyle='#ffdc78';ctx.lineWidth=3;ctx.strokeRect(-15,-12,30,22);
+   ctx.beginPath();ctx.moveTo(-15,-3);ctx.lineTo(15,-3);ctx.stroke();ctx.fillStyle='#fff0a0';ctx.fillRect(-3,-6,6,9);ctx.restore();
+   label({x:d.x,y:d.y-18},'💎','#fff',18);
+  }
   for(const e of enemies){if(e.type>=3){
     ctx.save();ctx.filter=e.type===3?'hue-rotate(135deg) saturate(1.7)':'hue-rotate(290deg) saturate(2)';
     sprite(e,5,e.angle,e.type===3?62:69);ctx.restore();
@@ -472,13 +534,14 @@ export function openDream(bed,onLevelWon=()=>{},careerPoints=0) {
   for(const ball of satellites())label(ball,'⚽','#fff',23*ballScale());
   for(const e of effects){ctx.strokeStyle=e.wave?'#a7f4ff':'#ffcb5c';ctx.beginPath();ctx.arc(e.x,e.y,e.radius*(1-e.life/(e.wave?.45:.21)),0,tau);ctx.stroke();}
   for(const s of sticks.values()){ctx.strokeStyle='#ffffff88';ctx.beginPath();ctx.arc(s.ox,s.oy,33,0,tau);ctx.stroke();}
-  hud.textContent='♥ '+Math.max(0,Math.ceil(player.hp))+' · ★ '+stars+'/'+cost+' · '+name+' · Level '+level+'/5 · '+(horde?'Horde · '+Math.floor(elapsed)+' s':bossSpawned?'Boss':Math.max(0,Math.ceil(60-elapsed))+' s');
+  hud.textContent='♥ '+Math.max(0,Math.ceil(player.hp))+' · ★ '+stars+'/'+cost+' · 💎 '+abilities.points+' · '+name+' · Level '+level+'/5 · '+(horde?'Horde · '+Math.floor(elapsed)+' s':bossSpawned?'Boss':Math.max(0,Math.ceil(60-elapsed))+' s');
+  if(chestNotice>0){label({x:width/2,y:height*.26},'💎 +1 Skillpunkt','#fff0a0',26);}
  }
  function frame(now){
   if(state==='closed')return;
   const dt=Math.min(.04,Math.max(0,(now-last)/1000));last=now;
   const pad=Array.from(navigator.getGamepads?.()||[]).find(Boolean);
-  if(pad){const start=!!pad.buttons[9]?.pressed;if(start&&!gamepadPause){if(state==='play')pause();else if(state==='pause')resume();}gamepadPause=start;
+  if(pad){const start=!!pad.buttons[9]?.pressed;if(start&&!gamepadPause){if(state==='play')pause();else if(state==='pause')resume();else if(state==='abilities'){state='pause';pause();}}gamepadPause=start;
    const dir=pad.buttons[12]?.pressed?-1:pad.buttons[13]?.pressed?1:0,ok=pad.buttons[0]?.pressed;
    if(!panel.hidden&&!menuPad){if(dir)cycle(dir);else if(ok)panel.querySelector('button:focus')?.click();}menuPad=!!(dir||ok);
   }

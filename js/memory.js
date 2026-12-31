@@ -1,5 +1,5 @@
 import {openPitchDream} from "./pitch-dream.js";
-import {openDream,openDreamStats} from "./dream.js";
+import {openDream,openDreamStats,openDreamAbilities,freshDreamAbilities} from "./dream.js";
 import {mountStadtLandMenu} from "./stadtland.js";
 
 // The home controller rebuilds the room when furniture or pets change.
@@ -48,7 +48,7 @@ function mountSleepAction() {
     event.stopPropagation();
     const menu=document.createElement('dialog');
     menu.className='room-action-menu dream-choice-menu';
-    menu.innerHTML='<h2>Welcher Traum?</h2><button data-game="horde">Schattengegner</button><button data-game="pitch">Flucht durchs Traumstadion</button><button>Zurück</button>';
+    menu.innerHTML='<h2>Welcher Traum?</h2><button data-game="horde">Schattengegner</button><button data-game="pitch">Flucht durchs Traumstadion</button><button data-game="abilities">💎 Dauerhafte Fähigkeiten</button><button>Zurück</button>';
     document.body.append(menu);
     menu.onclose=()=>menu.remove();
     menu.onclick=e=>{
@@ -56,7 +56,10 @@ function mountSleepAction() {
       if(!button)return;
       menu.close();
       if(button.dataset.game==='pitch')openPitchDream();
-      if(button.dataset.game==='horde')openDream(sleep,()=>sleep.dispatchEvent(new Event('dream-level-won',{bubbles:true})),Number(root.dataset.careerPoints));
+      const abilities=root.dreamAbilities??=freshDreamAbilities();
+      const saveAbilities=()=>root.dispatchEvent(new Event('dream-abilities-changed'));
+      if(button.dataset.game==='abilities')openDreamAbilities(toggle,abilities,saveAbilities);
+      if(button.dataset.game==='horde')openDream(sleep,()=>sleep.dispatchEvent(new Event('dream-level-won',{bubbles:true})),Number(root.dataset.careerPoints),abilities,saveAbilities);
     };
     menu.showModal();
   };

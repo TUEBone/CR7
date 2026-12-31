@@ -441,12 +441,18 @@ for(const [id,name,icon,price,unlock] of [['salmon','Lachsmenü','🍣',5,10],['
 const PET_NAMES={dog:'Hund',cat:'Katze'};
 const freshHome=()=>({version:1,estate:freshEstate(),coins:100,earned:0,owned:HOME_ITEMS.filter(i=>i.price===0).map(i=>i.id),
  equipped:{head:'head-none',eyes:'eyes-none',top:'tee',bottom:'jeans',shoes:'white-shoes'},
- food:Object.fromEntries(FOODS.map(f=>[f.id,f.id==='kibble'?6:0])),pets:{dog:{satiety:50},cat:{satiety:50}},stats:{feeds:0,care:0,walks:0,bestWalk:0},fetchCount:0});
+ food:Object.fromEntries(FOODS.map(f=>[f.id,f.id==='kibble'?6:0])),pets:{dog:{satiety:50},cat:{satiety:50}},stats:{feeds:0,care:0,walks:0,bestWalk:0},fetchCount:0,dreamAbilities:{points:0,strength:0,defense:0,speed:0}});
 function validateHome(raw){
  if(raw===undefined)return freshHome();
  const integer=(x,max=1000000000)=>Number.isSafeInteger(x)&&x>=0&&x<=max;
  if(!raw||raw.version!==1||!integer(raw.coins)||!integer(raw.earned)||raw.coins>100+raw.earned||!Array.isArray(raw.owned)||new Set(raw.owned).size!==raw.owned.length||raw.owned.some(id=>!HOME_ITEMS.some(i=>i.id===id)))throw Error('Ungültiger Zuhause-Spielstand.');
- const h=freshHome();h.fetchCount=integer(raw.fetchCount)&&raw.fetchCount<5?raw.fetchCount:0;h.estate=validateEstate(raw.estate);h.coins=raw.coins;h.earned=raw.earned;h.owned=[...raw.owned];
+ const h=freshHome();
+ if(raw.dreamAbilities!==undefined){
+  const a=raw.dreamAbilities;
+  if(!a||!integer(a.points)||!['strength','defense','speed'].every(key=>integer(a[key],10)))throw Error('Ungültige Traumfähigkeiten.');
+  h.dreamAbilities={points:a.points,strength:a.strength,defense:a.defense,speed:a.speed};
+ }
+ h.fetchCount=integer(raw.fetchCount)&&raw.fetchCount<5?raw.fetchCount:0;h.estate=validateEstate(raw.estate);h.coins=raw.coins;h.earned=raw.earned;h.owned=[...raw.owned];
  for(const item of HOME_ITEMS.filter(i=>i.price===0))if(!h.owned.includes(item.id))throw Error('Grundkleidung fehlt.');
  for(const slot of Object.keys(HOME_SLOTS)){const id=raw.equipped?.[slot];if(!h.owned.includes(id)||!HOME_ITEMS.some(i=>i.id===id&&i.slot===slot))throw Error('Ungültiges Alltags-Outfit.');h.equipped[slot]=id;}
  for(const f of FOODS){if(!integer(raw.food?.[f.id]??0,999))throw Error('Ungültiger Futtervorrat.');h.food[f.id]=raw.food[f.id]??0;}
@@ -1292,6 +1298,8 @@ class HomeController {
   this.onBlur=()=>{this.toys?.cancel();this.cancelPointer();if(this.scene==='walk'){this.walkPaused=true;this.updateWalkHUD();}};
   window.addEventListener('keydown',this.onKey);window.addEventListener('keyup',this.onKeyUp);window.addEventListener('blur',this.onBlur);
   this.visibility=()=>{if(document.hidden)this.onBlur();};document.addEventListener('visibilitychange',this.visibility);
+  this.root.dreamAbilities=this.state.dreamAbilities??={points:0,strength:0,defense:0,speed:0};
+  this.root.addEventListener('dream-abilities-changed',()=>this.save());
   this.root.addEventListener('dream-level-won',()=>{credit(this.state,10);this.save();});
   this.render();this.raf=requestAnimationFrame(t=>this.frame(t));
  }
@@ -1826,7 +1834,7 @@ function openSave() {
   overlay(`<div class="modal-content"><div class="eyebrow">DEINE KARRIERE ZUM MITNEHMEN</div><h2>Speichern & Laden</h2><p>Deine Highscores, Runden und Karriere-Sticker stecken in diesem Code. Kopiere ihn zum Beispiel in deine Notizen. Er funktioniert auch auf einem anderen Gerät.</p>
     <p class="tip">${storageAvailable?'Abgeschlossene Runden werden außerdem automatisch in diesem Browser gespeichert.':'Automatisches Speichern ist in diesem Browser nicht verfügbar. Bitte sichere deinen Code.'} Eine laufende Runde ist nicht im Code enthalten.</p>
     <label class="save-label" for="export-code">Dein aktueller Speichercode</label><textarea id="export-code" readonly spellcheck="false" aria-label="Aktueller Speichercode"></textarea><button class="primary" data-copy>Code kopieren</button><div id="copy-status" class="status" role="status"></div>
-    <label class="save-label" for="import-code">Vorhandenen Code laden</label><textarea id="import-code" placeholder="CR7.1.…" spellcheck="false" autocapitalize="off"></textarea><p class="tip">Laden ersetzt deinen aktuellen Spielstand einschließlich Highscores, Karriere, Zuhause und Garten durch den Stand aus dem Code.</p><button data-import>Spielstand aus Code laden</button><div id="import-status" class="status" role="status"></div><button data-save-back>Zurück</button></div>`, 'modal');
+    <label class="save-label" for="import-code">Vorhandenen Code laden</label><textarea id="import-code" placeholder="CR7.1.…" spellcheck="false" autocapitalize="off"></textarea><p class="tip">Laden ersetzt deinen aktuellen Spielstand einschließlich Highscores, Karriere, Traumfähigkeiten, Zuhause und Garten durch den Stand aus dem Code.</p><button data-import>Spielstand aus Code laden</button><div id="import-status" class="status" role="status"></div><button data-save-back>Zurück</button></div>`, 'modal');
   $('export-code').value = exportCode(state);
 }
 async function showHome(){
