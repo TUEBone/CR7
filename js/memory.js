@@ -56,7 +56,7 @@ function mountSleepAction() {
       if(!button)return;
       menu.close();
       if(button.dataset.game==='pitch')openPitchDream();
-      if(button.dataset.game==='horde')openDream(sleep,()=>sleep.dispatchEvent(new Event('dream-level-won',{bubbles:true})));
+      if(button.dataset.game==='horde')openDream(sleep,()=>sleep.dispatchEvent(new Event('dream-level-won',{bubbles:true})),Number(root.dataset.careerPoints));
     };
     menu.showModal();
   };

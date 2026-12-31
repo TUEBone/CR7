@@ -1835,7 +1835,7 @@ async function showHome(){
   overlay('<div class="card"><div class="eyebrow">WILLKOMMEN DAHEIM</div><h2>Ronaldos Zuhause</h2><p>Zimmer, Tiere und Outfits werden geladen …</p><button data-home>Zurück zum Menü</button></div>');
   try{
     const assets=await loadHomeAssets();if(current!==ticket||view!=='home-loading')return;
-    view='home';overlay('<div id="home-root"></div>','modal home-mode');
+    view='home';overlay(`<div id="home-root" data-career-points="${careerPoints(state)}"></div>`,'modal home-mode');
     homeController=new HomeController($('home-root'),state.home,assets,{onChange:persist,onSave:openSave,onExit:menu});
   }catch{
     if(current===ticket)overlay('<div class="card"><h2>Zuhause konnte nicht geladen werden</h2><p>Bitte prüfe die Verbindung und versuche es erneut.</p><button data-house>Erneut versuchen</button><button data-home>Hauptmenü</button></div>');

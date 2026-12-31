@@ -48,7 +48,13 @@ export function openDreamStats(trigger){
  dialog.showModal();
 }
 
-export function openDream(bed,onLevelWon=()=>{}) {
+export function careerShotMultiplier(points=0){
+ const stages=Number.isFinite(points)?Math.floor(bound(points,0,100)/10):0;
+ return (10+stages)/10;
+}
+
+export function openDream(bed,onLevelWon=()=>{},careerPoints=0) {
+ const careerMultiplier=careerShotMultiplier(careerPoints);
  const dialog=document.createElement('dialog');
  dialog.id='dream-arena';
  dialog.setAttribute('aria-label','Ronaldos Traumstadion');
@@ -65,6 +71,8 @@ export function openDream(bed,onLevelWon=()=>{}) {
  let spawn=0,shot=0,kick=0,invincible=0,shield=0,regen=0,kills=0,stars=0,cost=5;
  let aim=Math.PI/2,manual=false,walk=0,heading=aim,locked=false,gamepadPause=false,menuPad=false;
  const player={x:0,y:0,hp:120,max:120}, skills=Array(dreamSkills.length).fill(0);
+ const standardBallDamage=(rank=skills[3])=>2*(1+.25*rank)*careerMultiplier;
+ const satelliteBallDamage=(rank=skills[7])=>2*rank*careerMultiplier;
  let hordeWave=0,horde=false;
  let nextWave=4;
  let enemies=[],balls=[],drops=[],effects=[],trail=[];
@@ -112,7 +120,7 @@ export function openDream(bed,onLevelWon=()=>{}) {
    ['Schadenswerte',()=>{
     menu('Schadenswerte',[['Zurück',pause]]);
     const list=document.createElement('p');
-    list.textContent=['Standardschuss: '+(2*(1+.25*skills[3])).toLocaleString('de-DE')+' Schaden',...dreamSkills.flatMap(([name],i)=>skills[i]?[name+': '+damageInfo(i,skills[i])]:[])].join(' · ');
+    list.textContent=['Karrierebonus: '+careerMultiplier.toLocaleString('de-DE',{minimumFractionDigits:1})+'× Ball-Schusskraft','Standardschuss: '+standardBallDamage().toLocaleString('de-DE')+' Schaden',...dreamSkills.flatMap(([name],i)=>skills[i]?[name+': '+damageInfo(i,skills[i])]:[])].join(' · ');
     panel.insertBefore(list,panel.querySelector('button'));
    }],['Aufwachen',close]]);
  }
@@ -121,11 +129,11 @@ export function openDream(bed,onLevelWon=()=>{}) {
   state='end';menu(win?'Level 5 geschafft! +10 Wohnmünzen':'Ronaldo wacht auf …',[['Zurück ins Wohnzimmer',close]]);
  }
  function damageInfo(i,rank){
-  const shotDamage=2*(1+.25*(i===3?rank:skills[3]));
+  const shotDamage=standardBallDamage(i===3?rank:skills[3]);
   const fmt=n=>n.toLocaleString('de-DE',{maximumFractionDigits:3});
   if(i===18)return [1,1.5,1.75,2][rank].toLocaleString('de-DE')+'× Balldurchmesser';
   if(i===17)return (2*rank)+' Flächenschaden im Radius von '+(55+5*rank);
-  if(i===7)return rank+' umlaufende Bälle · '+(2*rank)+' Schaden je Ball und Treffer';
+  if(i===7)return rank+' umlaufende Bälle · '+fmt(satelliteBallDamage(rank))+' Schaden je Ball und Treffer';
   if(i===16)return fmt(.2*rank*shotDamage)+' Schaden pro Sekunde in der Spur';
   if(i===0)return fmt(shotDamage*.5)+' Flächenschaden beim Hauptball (50 % des jeweiligen Treffers)';
   if(i===1)return rank+' Zusatzbälle mit je '+fmt(shotDamage*.5)+' Schaden';
@@ -316,7 +324,7 @@ export function openDream(bed,onLevelWon=()=>{}) {
   if(shot<=0&&(manual||target)){
    for(let i=0;i<1+skills[1];i++){
     const a=aim+(i===0?0:(i%2?1:-1)*.14*Math.ceil(i/2));
-    balls.push({x:player.x+Math.cos(a)*15,y:player.y+Math.sin(a)*15,vx:Math.cos(a)*390,vy:Math.sin(a)*390,life:3,damage:2*(1+.25*skills[3])*(i?.5:1),bounce:skills[5],pierce:skills[4],hits:new Set()});
+    balls.push({x:player.x+Math.cos(a)*15,y:player.y+Math.sin(a)*15,vx:Math.cos(a)*390,vy:Math.sin(a)*390,life:3,damage:standardBallDamage()*(i?.5:1),bounce:skills[5],pierce:skills[4],hits:new Set()});
    }
    shot=.45/(1+.25*skills[2]);kick=.14;
   }
@@ -349,11 +357,11 @@ export function openDream(bed,onLevelWon=()=>{}) {
    const step=(42+level*5)*(e.slow>0?1-.3*skills[6]:1)*(e.stun>0||e.attack?0:dt);
    e.x+=Math.cos(e.angle)*step;e.y+=Math.sin(e.angle)*step;
    if(skills[16] && trail.some(flame=>distance(flame,e)<21)){
-    hit(e,dt*.2*skills[16]*2*(1+.25*skills[3]));
+    hit(e,dt*.2*skills[16]*standardBallDamage());
    }
    orbitBalls.forEach((ball,index)=>{
     if(elapsed >= (e.orbitReady[index] ?? 0) && distance(e,ball)<24+11.5*(ballScale()-1)){
-     hit(e,2*skills[7]);
+     hit(e,satelliteBallDamage());
      e.orbitReady[index]=elapsed+.6;
     }
    });
